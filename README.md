@@ -1,8 +1,8 @@
-# ⚡ EasyConnect v2.1.0 - Next-Gen Local Wi-Fi PC Remote Control
+# ⚡ EasyConnect v2.2.0 - Next-Gen Local Wi-Fi PC Remote Control
 
-[![GitHub Release](https://img.shields.io/github/v/release/khushal-jangid/pulse-remote-pc?color=38bdf8&style=flat-square)](https://github.com/khushal-jangid/pulse-remote-pc/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/khushal-jangid/EasyConnect-?color=38bdf8&style=flat-square)](https://github.com/khushal-jangid/EasyConnect-/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0284c7.svg?style=flat-square)](https://github.com/khushal-jangid/pulse-remote-pc)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0284c7.svg?style=flat-square)](https://github.com/khushal-jangid/EasyConnect-)
 
 > **EasyConnect** is an ultra-fast, local Wi-Fi PC remote control hub. Control your Windows PC mouse, keyboard, live screen, taskbar apps, webcam, clipboard, and system settings directly from your smartphone browser with **zero cloud dependencies** and **zero lag**.
 
@@ -22,7 +22,7 @@
 
 ## ⚡ Quick Start (Standalone Executable)
 
-1. Download **`EasyConnect.exe`** from [Releases](https://github.com/khushal-jangid/pulse-remote-pc/releases).
+1. Download **`EasyConnect.exe`** from [Releases](https://github.com/khushal-jangid/EasyConnect-/releases).
 2. Double-click **`EasyConnect.exe`** to start the local Wi-Fi agent.
 3. Scan the terminal or window QR code with your smartphone camera to connect instantly!
 
@@ -32,8 +32,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/khushal-jangid/pulse-remote-pc.git
-cd pulse-remote-pc
+git clone https://github.com/khushal-jangid/EasyConnect-.git
+cd EasyConnect-
 
 # Install dependencies
 pip install -r requirements.txt
