@@ -3,6 +3,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/khushal-jangid/EasyConnect-?color=38bdf8&style=flat-square)](https://github.com/khushal-jangid/EasyConnect-/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0284c7.svg?style=flat-square)](https://github.com/khushal-jangid/EasyConnect-)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-5F7FFF?style=flat-square&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/khushaljangid)
 
 > **EasyConnect** is an ultra-fast, local Wi-Fi PC remote control hub. Control your Windows PC mouse, keyboard, live screen, taskbar apps, webcam, clipboard, and system settings directly from your smartphone browser with **zero cloud dependencies** and **zero lag**.
 
@@ -41,6 +42,24 @@ pip install -r requirements.txt
 # Run Agent
 python agent.py
 ```
+
+---
+
+## ☕ Support the Project
+
+If you enjoy using **EasyConnect**, buying me a coffee helps keep development going!
+
+<div align="center">
+
+<a href="https://www.buymeacoffee.com/khushaljangid"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=khushaljangid&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" /></a>
+
+<a href="https://www.buymeacoffee.com/khushaljangid"><img src="https://img.shields.io/badge/Support%20me%20on%20Buy%20me%20a%20coffee!-5F7FFF?style=for-the-badge&logo=buy-me-a-coffee&logoColor=white" alt="Support me on Buy me a coffee!" /></a>
+
+<a href="https://www.buymeacoffee.com/khushaljangid"><img src="assets/bmc-qr.png" width="200" alt="Buy Me A Coffee QR code" /></a>
+
+*Scan the QR code or click the button above.*
+
+</div>
 
 ---
 
