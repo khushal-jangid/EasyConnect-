@@ -3,6 +3,7 @@ EasyConnect - Keyboard & System Shortcut Control
 """
 import time
 import sys
+import threading
 import pyautogui
 
 # Disable pyautogui failsafe delay for snappy response
@@ -33,10 +34,18 @@ KEY_MAP = {
     "pagedown": "pagedown",
     "capslock": "capslock",
     "win": "win",
+    "shift": "shift",
+    "ctrl": "ctrl",
+    "alt": "alt",
 }
 
+
 class KeyboardController:
-    """Handles keyboard typing, special keys, and system hotkeys."""
+    """Handles keyboard typing, special keys, per-session held keys, and system hotkeys."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._held_by_session = {}
 
     def type_text(self, text: str):
         """Type a full text string."""
@@ -58,6 +67,71 @@ class KeyboardController:
             pyautogui.press(mapped)
         except Exception as e:
             print(f"[Keyboard] Key press error: {e}")
+
+    def key_down(self, key_name: str, session_id: str = "default") -> bool:
+        """Hold down a key cleanly per session until key_up or release_all_held_keys."""
+        k = key_name.lower().strip()
+        if not k:
+            return False
+        mapped = KEY_MAP.get(k, k)
+        sid = session_id or "default"
+        try:
+            with self._lock:
+                already_held = any(mapped in keys for keys in self._held_by_session.values())
+                sess_keys = self._held_by_session.setdefault(sid, set())
+                sess_keys.add(mapped)
+                if not already_held:
+                    pyautogui.keyDown(mapped)
+            return True
+        except Exception as e:
+            print(f"[Keyboard] Key down error: {e}")
+            return False
+
+    def key_up(self, key_name: str, session_id: str = "default") -> bool:
+        """Release a previously held key for a session (releases OS key if no session holds it)."""
+        k = key_name.lower().strip()
+        if not k:
+            return False
+        mapped = KEY_MAP.get(k, k)
+        sid = session_id or "default"
+        try:
+            with self._lock:
+                sess_keys = self._held_by_session.get(sid)
+                if sess_keys:
+                    sess_keys.discard(mapped)
+                    if not sess_keys:
+                        self._held_by_session.pop(sid, None)
+                still_held = any(mapped in keys for keys in self._held_by_session.values())
+                if not still_held:
+                    pyautogui.keyUp(mapped)
+            return True
+        except Exception as e:
+            print(f"[Keyboard] Key up error: {e}")
+            return False
+
+    def release_all_held_keys(self, session_id: str = None) -> int:
+        """Release held keys for one session, or across all sessions when session_id is None."""
+        keys_to_release = []
+        with self._lock:
+            if session_id is None:
+                all_keys = set()
+                for ks in self._held_by_session.values():
+                    all_keys.update(ks)
+                self._held_by_session.clear()
+                keys_to_release = list(all_keys)
+            else:
+                removed = self._held_by_session.pop(session_id, set())
+                for k in removed:
+                    if not any(k in ks for ks in self._held_by_session.values()):
+                        keys_to_release.append(k)
+        released = 0
+        for mapped in keys_to_release:
+            try:
+                pyautogui.keyUp(mapped)
+                released += 1
+            except Exception:
+                pass
+        return released
 
     def press_shortcut(self, shortcut: str):
         """

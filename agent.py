@@ -8,6 +8,7 @@ import asyncio
 import threading
 import webbrowser
 import argparse
+from pathlib import Path
 
 # Enable UTF-8 and ANSI VT processing on Windows immediately
 if sys.platform == "win32":
@@ -38,6 +39,8 @@ from screen_capture import screen
 from system_control import system
 from network import NetworkServer
 from auto_updater import auto_updater
+from private_screen import private_screen, run_private_screen_overlay
+from keyboard_control import keyboard
 
 
 class PulseAgentCLI:
@@ -127,7 +130,7 @@ class PulseAgentCLI:
         )
 
         print("\n" + "=" * 68, flush=True)
-        print("          ⚡ EASYCONNECT v2.1 - LOCAL WI-FI PC AGENT", flush=True)
+        print("          ⚡ EASYCONNECT v3.0 - LOCAL WI-FI PC AGENT", flush=True)
         print("=" * 68, flush=True)
         print(f"  🖥️  PC Name:       {config.DEVICE_NAME} ({config.DEVICE_OS})", flush=True)
         print(f"  🌐 Server URL:    \033[96m{server_url}\033[0m", flush=True)
@@ -240,6 +243,12 @@ class PulseAgentCLI:
         except KeyboardInterrupt:
             print("\n[EasyConnect] Stopping PC Agent (Ctrl+C)...", flush=True)
             self.running = False
+        finally:
+            try:
+                private_screen.disable("AgentExit")
+                keyboard.release_all_held_keys()
+            except Exception:
+                pass
 
 
 class PulseAgentGUI:
@@ -568,8 +577,20 @@ class PulseAgentGUI:
         self.root.after(1000, self.update_timer)
 
 
+def _dispatch_overlay_flag(flag: str, reason: str = "") -> bool:
+    """Handle frozen EXE subprocess flags for isolated fullscreen overlays."""
+    if flag == "private-screen":
+        run_private_screen_overlay()
+        return True
+    if flag == "sentry-screen":
+        from sentry_screen import show_sentry_screen
+        show_sentry_screen(reason or "PHYSICAL TAMPER DETECTED")
+        return True
+    return False
+
+
 def main():
-    parser = argparse.ArgumentParser(description="EasyConnect PC Agent v2.1")
+    parser = argparse.ArgumentParser(description="EasyConnect PC Agent v3.0")
     parser.add_argument(
         "--gui", "-g",
         action="store_true",
@@ -580,7 +601,26 @@ def main():
         action="store_true",
         help="Use large high-contrast double-space QR code format in terminal",
     )
+    parser.add_argument(
+        "--private-screen",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
+        "--sentry-screen",
+        nargs="?",
+        const="PHYSICAL TAMPER DETECTED",
+        default=None,
+        help=argparse.SUPPRESS,
+    )
     args = parser.parse_args()
+
+    if args.private_screen:
+        _dispatch_overlay_flag("private-screen", "")
+        return
+    if args.sentry_screen is not None:
+        _dispatch_overlay_flag("sentry-screen", args.sentry_screen)
+        return
 
     if args.gui:
         if tk is None:
@@ -593,6 +633,11 @@ def main():
         app = PulseAgentGUI(root)
 
         def on_closing():
+            try:
+                private_screen.disable("AgentExit")
+                keyboard.release_all_held_keys()
+            except Exception:
+                pass
             root.destroy()
             sys.exit(0)
 

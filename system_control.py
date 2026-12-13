@@ -8,9 +8,12 @@ import ctypes
 import platform
 import threading
 import subprocess
+from pathlib import Path
+from typing import Optional
 import psutil
 import config
 from activity_log import audit_log
+from private_screen import build_subprocess_cmd
 
 class SystemController:
     """Provides comprehensive system diagnostics, power management, app launching & Find My PC alarm."""
@@ -31,6 +34,7 @@ class SystemController:
         self._guard_thread = None
         self._last_intruder_info = None
         self._on_intruder_callback = None
+        self._recent_photos = []
 
         # Anti-Theft Sentry Mode State (Cafe & Library Security Hub)
         self._sentry_active = False
@@ -46,6 +50,12 @@ class SystemController:
         self._sentry_stop_event = threading.Event()
         self._sentry_status_listener = None
         self._last_sentry_alert = None
+        self._sentry_options = {
+            "charger": True,
+            "motion": True,
+            "alarm": True,
+            "photo": True,
+        }
 
         # Walk-Away Auto-Lock State
         self._walkaway_lock_enabled = False
@@ -299,11 +309,13 @@ class SystemController:
                         last_pos = cur_pos
                         photo_b64 = webcam.capture_snapshot_base64(quality=70)
                         timestr = time.strftime("%Y-%m-%d %H:%M:%S")
+                        reason = f"PC Mouse moved ({dx}px, {dy}px)"
                         self._last_intruder_info = {
                             "time": timestr,
                             "photo": photo_b64,
-                            "reason": f"PC Mouse moved ({dx}px, {dy}px)"
+                            "reason": reason
                         }
+                        self.record_camera_photo(photo_b64, reason)
                         audit_log.log("INTRUDER_DETECTED", "Stealth camera captured intruder on PC movement!", "Guard Engine")
                         if self._on_intruder_callback:
                             self._on_intruder_callback(self._last_intruder_info)
@@ -333,6 +345,27 @@ class SystemController:
     def get_last_intruder(self) -> dict:
         return self._last_intruder_info or {}
 
+    def record_camera_photo(self, photo_b64: Optional[str], reason: str = "Snapshot") -> Optional[dict]:
+        """Store a captured photo in rolling history (max 12) for PC Camera Recent Photos."""
+        if not photo_b64:
+            return None
+        now = time.time()
+        entry = {
+            "id": f"cam_{int(now * 1000)}_{len(self._recent_photos)}",
+            "time_str": time.strftime("%H:%M", time.localtime(now)),
+            "timestamp": int(now),
+            "reason": reason,
+            "photo": photo_b64,
+        }
+        self._recent_photos.insert(0, entry)
+        if len(self._recent_photos) > 12:
+            self._recent_photos = self._recent_photos[:12]
+        return entry
+
+    def get_recent_photos(self) -> list:
+        """Return rolling list of recent camera/guard snapshots."""
+        return list(self._recent_photos)
+
     # --- Walk-Away Proximity Auto-Lock ---
     def set_walkaway_lock(self, enabled: bool, client_name: str = "Device") -> dict:
         self._walkaway_lock_enabled = enabled
@@ -344,18 +377,35 @@ class SystemController:
         return self._walkaway_lock_enabled
 
     # --- 🚨 Cafe & Library Anti-Theft Sentry Engine ---
-    def arm_sentry(self, on_sentry_callback=None, client_name: str = "Device", grace_seconds: int = 10) -> dict:
-        """Arm the Anti-Theft Sentry with grace period and multi-sensor monitoring."""
+    def arm_sentry(
+        self,
+        on_sentry_callback=None,
+        client_name: str = "Device",
+        grace_seconds: int = 10,
+        options: dict = None,
+    ) -> dict:
+        """Arm the Anti-Theft Sentry with grace period and configurable sensors."""
         if self._sentry_active and not self._sentry_ringing:
             return {
                 "success": True,
                 "active": True,
                 "ringing": False,
+                "options": dict(self._sentry_options),
                 "message": "Sentry Mode is already ARMED"
             }
 
         # Reset any prior alert state cleanly
         self.disarm_sentry("Internal Re-Arm")
+
+        if isinstance(options, dict):
+            self._sentry_options = {
+                "charger": bool(options.get("charger", True)),
+                "motion": bool(options.get("motion", True)),
+                "alarm": bool(options.get("alarm", True)),
+                "photo": bool(options.get("photo", True)),
+            }
+        else:
+            self._sentry_options = {"charger": True, "motion": True, "alarm": True, "photo": True}
 
         self._sentry_active = True
         self._sentry_ringing = False
@@ -400,22 +450,23 @@ class SystemController:
                         break
 
                     # 1. Tripwire: Charger Unplugged Check
-                    try:
-                        bat = psutil.sensors_battery()
-                        if bat is not None and self._sentry_initial_plugged and not bat.power_plugged:
-                            self.trigger_sentry_alarm(
-                                reason="🔌 Charger cable was unplugged / disconnected!",
-                                client_name="Sentry Power Monitor"
-                            )
-                            break
-                    except Exception:
-                        pass
+                    if self._sentry_options.get("charger", True):
+                        try:
+                            bat = psutil.sensors_battery()
+                            if bat is not None and self._sentry_initial_plugged and not bat.power_plugged:
+                                self.trigger_sentry_alarm(
+                                    reason="🔌 Charger cable was unplugged / disconnected!",
+                                    client_name="Sentry Power Monitor"
+                                )
+                                break
+                        except Exception:
+                            pass
 
                     # 2. Tripwire: Physical Mouse / Touchpad Motion Check
                     cur_pos = pyautogui.position()
                     dx = abs(cur_pos.x - last_pos.x)
                     dy = abs(cur_pos.y - last_pos.y)
-                    if dx > 25 or dy > 25:
+                    if self._sentry_options.get("motion", True) and (dx > 25 or dy > 25):
                         self.trigger_sentry_alarm(
                             reason=f"🖱️ Laptop / Touchpad moved ({dx}px, {dy}px)!",
                             client_name="Sentry Motion Sensor"
@@ -434,11 +485,12 @@ class SystemController:
             "active": True,
             "grace_seconds": self._sentry_grace_seconds,
             "initial_plugged": self._sentry_initial_plugged,
+            "options": dict(self._sentry_options),
             "message": f"🚨 Sentry Mode Armed! ({self._sentry_grace_seconds}s countdown)"
         }
 
     def trigger_sentry_alarm(self, reason: str = "Physical tripwire triggered", client_name: str = "Sentry Engine"):
-        """Trigger full alarm: Force volume 100%, police siren loop, visual screen lockdown, stealth webcam photo."""
+        """Trigger configured alarm actions (siren, flash screen, stealth photo) and notify phone."""
         if not self._sentry_active or self._sentry_ringing:
             return
 
@@ -446,16 +498,20 @@ class SystemController:
         self._sentry_stop_event.clear()
         audit_log.log("SENTRY_TRIGGERED", f"🚨 THEFT ALARM TRIGGERED: {reason}", client_name)
 
-        # 1. Force Max Volume quickly (non-blocking)
-        self._force_max_volume()
+        want_alarm = self._sentry_options.get("alarm", True)
+        want_photo = self._sentry_options.get("photo", True)
 
-        # 2. Stealth Webcam Snapshot (quick capture)
+        if want_alarm:
+            self._force_max_volume()
+
         photo_b64 = None
-        try:
-            from webcam_capture import webcam
-            photo_b64 = webcam.capture_snapshot_base64(quality=50)
-        except Exception as e:
-            print(f"[Sentry Photo Error]: {e}")
+        if want_photo:
+            try:
+                from webcam_capture import webcam
+                photo_b64 = webcam.capture_snapshot_base64(quality=50)
+                self.record_camera_photo(photo_b64, reason)
+            except Exception as e:
+                print(f"[Sentry Photo Error]: {e}")
 
         timestr = time.strftime("%Y-%m-%d %I:%M:%S %p")
         self._last_sentry_alert = {
@@ -465,43 +521,40 @@ class SystemController:
             "status": "triggered"
         }
 
-        # 3. Notify Phone via Callback
         if self._sentry_callback:
             try:
                 self._sentry_callback(self._last_sentry_alert)
             except Exception as e:
                 print(f"[Sentry Callback Error]: {e}")
 
-        # 4. Start Police Siren Audio Loop (fast response to stop event)
-        def siren_player():
-            try:
-                import winsound
-                while self._sentry_ringing and not self._sentry_stop_event.is_set():
-                    # Check if PC flash screen was closed by user pressing ESC / Space on PC
-                    if hasattr(self, "_sentry_flash_proc") and self._sentry_flash_proc and self._sentry_flash_proc.poll() is not None:
-                        self.disarm_sentry("PC Screen Key (Esc/Space)")
-                        break
-                    for freq in (950, 1550):
-                        if self._sentry_stop_event.is_set() or not self._sentry_ringing:
+        if want_alarm:
+            def siren_player():
+                try:
+                    import winsound
+                    while self._sentry_ringing and not self._sentry_stop_event.is_set():
+                        if hasattr(self, "_sentry_flash_proc") and self._sentry_flash_proc and self._sentry_flash_proc.poll() is not None:
+                            self.disarm_sentry("PC Screen Key (Esc/Space)")
                             break
-                        winsound.Beep(freq, 220)
-                        time.sleep(0.04)
-            except Exception as e:
-                print(f"[Sentry Siren Audio Error]: {e}")
+                        for freq in (950, 1550):
+                            if self._sentry_stop_event.is_set() or not self._sentry_ringing:
+                                break
+                            winsound.Beep(freq, 220)
+                            time.sleep(0.04)
+                except Exception as e:
+                    print(f"[Sentry Siren Audio Error]: {e}")
 
-        self._sentry_siren_thread = threading.Thread(target=siren_player, daemon=True)
-        self._sentry_siren_thread.start()
-
-        # 5. Visual Screen Flash Banner on PC (Separate Subprocess: 100% non-blocking & isolated)
-        self._launch_flash_screen(reason)
+            self._sentry_siren_thread = threading.Thread(target=siren_player, daemon=True)
+            self._sentry_siren_thread.start()
+            self._launch_flash_screen(reason)
 
     def _launch_flash_screen(self, reason: str):
-        """Launch isolated Tkinter warning screen in detached subprocess."""
+        """Launch isolated Tkinter warning screen safely from source or frozen EXE."""
         try:
-            screen_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sentry_screen.py")
-            if os.path.exists(screen_script):
+            screen_script = Path(__file__).resolve().parent / "sentry_screen.py"
+            if getattr(sys, "frozen", False) or screen_script.exists():
+                cmd = build_subprocess_cmd("--sentry-screen", screen_script, reason)
                 self._sentry_flash_proc = subprocess.Popen(
-                    [sys.executable, screen_script, reason],
+                    cmd,
                     creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
                 )
         except Exception as e:
@@ -585,7 +638,8 @@ class SystemController:
             "guard_active": self._guard_mode_active,
             "walkaway_enabled": self._walkaway_lock_enabled,
             "sentry": self.get_sentry_status(),
-            "last_intruder": self._last_intruder_info or {}
+            "last_intruder": self._last_intruder_info or {},
+            "recent_photos": self.get_recent_photos(),
         }
 
     def get_sentry_status(self) -> dict:
@@ -598,6 +652,7 @@ class SystemController:
             "is_grace": is_grace,
             "grace_remaining": remaining_grace,
             "initial_plugged": self._sentry_initial_plugged,
+            "options": dict(self._sentry_options),
             "last_alert": self._last_sentry_alert or {}
         }
 

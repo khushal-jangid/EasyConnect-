@@ -1,0 +1,75 @@
+name: EasyConnect CI & Windows EXE Release
+
+on:
+  push:
+    branches: [master]
+    tags:
+      - "v*"
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional version tag (e.g. v3.0.0) to publish as a GitHub Release"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest pyinstaller
+
+      - name: Syntax check & unit tests
+        run: |
+          python -m compileall -q .
+          python -m pytest tests/ -v
+
+      - name: Build standalone EasyConnect.exe
+        run: |
+          python build_exe.py
+          if (-not (Test-Path "dist\EasyConnect.exe")) { throw "EasyConnect.exe was not generated" }
+          dist\EasyConnect.exe --help
+
+      - name: Upload EasyConnect.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyConnect-Windows-EXE
+          path: dist/EasyConnect.exe
+
+      - name: Resolve release tag
+        id: rel
+        shell: pwsh
+        run: |
+          $tag = ""
+          if ("${{ github.ref }}" -like "refs/tags/*") {
+            $tag = "${{ github.ref_name }}"
+          } elseif ("${{ inputs.release_tag }}" -ne "") {
+            $tag = "${{ inputs.release_tag }}"
+          }
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        if: steps.rel.outputs.tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: EasyConnect ${{ steps.rel.outputs.tag }}
+          generate_release_notes: true
+          files: dist/EasyConnect.exe

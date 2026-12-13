@@ -7,1017 +7,800 @@
   <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
   <link rel="apple-touch-icon" href="/static/icon.png">
-  <link rel="stylesheet" href="/static/style.css?v=5.2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=3.0">
 </head>
 <body>
-  <!-- Pairing Overlay Screen -->
-  <div id="pairing-screen" class="screen-overlay">
-    <div class="pair-card">
-      <div class="brand-badge">
-        <span class="brand-dot"></span>
-        <span>EASYCONNECT</span>
+  <div class="app-shell">
+
+    <!-- 01 · CONNECT -->
+    <section id="screen-connect" class="screen connect-screen active">
+      <h1 class="page-title">Connect to your PC</h1>
+      <p class="page-subtitle">Open EasyConnect on your PC, then type the 6-digit code you see there.</p>
+
+      <div class="pin-boxes" aria-label="6-digit pairing code">
+        <input class="pin-digit" type="text" inputmode="numeric" maxlength="6" aria-label="Digit 1">
+        <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+        <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+        <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+        <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
       </div>
 
-      <h2>Pair with PC</h2>
-      <p class="pair-desc">Connecting to <span id="target-pc-name" class="highlight">Windows PC</span></p>
+      <div id="pair-feedback" class="pair-feedback"></div>
 
-      <div id="pair-status-box" class="status-box">
-        <span class="spinner" id="pair-spinner" style="display: none;"></span>
-        <span id="pair-status-text">Ready to connect</span>
+      <div class="stack-12">
+        <button id="btn-connect-submit" class="btn-primary">Connect</button>
+        <button id="btn-scan-qr" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d61f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>
+          <span>Scan QR code instead</span>
+        </button>
+        <input id="qr-photo-input" type="file" accept="image/*" capture="environment" class="hidden">
       </div>
 
-      <div class="manual-pair-box" id="manual-pair-box" style="margin-top: 16px;">
-        <p style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Enter 6-Digit PIN from PC:</p>
-        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Check your PC Agent terminal or window for the 6-digit PIN</p>
-        <input type="text" id="manual-token-input" placeholder="e.g. 583920" maxlength="6" inputmode="numeric" class="input-field" style="font-family: var(--font-mono); font-size: 20px; text-align: center; letter-spacing: 6px; font-weight: 800;">
-        <button id="manual-pair-btn" class="btn btn-primary" style="margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          <span id="manual-pair-spinner" class="spinner" style="display: none; width: 14px; height: 14px; border-width: 2px;"></span>
-          <span id="manual-pair-btn-text">Connect to PC</span>
+      <p class="footnote" style="margin-top: 32px;">Your phone and PC must be on the same Wi-Fi.</p>
+    </section>
+
+    <!-- 02 · HOME -->
+    <section id="screen-home" class="screen">
+      <h1 class="page-title" style="margin-top: 8px;">My PC</h1>
+      <div class="home-status-row">
+        <button class="home-status-btn" data-nav="pc-health">
+          <span id="home-status-dot" class="status-dot"></span>
+          <span id="home-status-text">Connected · Windows PC</span>
+        </button>
+        <button id="home-update-chip" class="update-chip hidden" data-nav="software-update">Update</button>
+      </div>
+
+      <div class="home-grid">
+        <button class="home-tile" data-nav="mouse">
+          <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><line x1="12" y1="7" x2="12" y2="11"/></svg></span>
+          <span class="home-tile-title">Mouse</span>
+        </button>
+        <button class="home-tile" data-nav="keyboard">
+          <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
+          <span class="home-tile-title">Keyboard</span>
+        </button>
+        <button class="home-tile" data-nav="media">
+          <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span>
+          <span class="home-tile-title">Media</span>
+        </button>
+        <button class="home-tile" data-nav="slides">
+          <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></span>
+          <span class="home-tile-title">Slides</span>
+        </button>
+        <button class="home-tile" data-nav="screen">
+          <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></span>
+          <span class="home-tile-title">Screen</span>
+        </button>
+        <button class="home-tile" data-nav="files">
+          <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+          <span class="home-tile-title">Files</span>
         </button>
       </div>
-    </div>
-  </div>
 
-  <!-- Main App Shell (Grid Layout: Header, Scrollable Body, Bottom Nav) -->
-  <div id="app-container" class="app-container hidden">
-    
-    <!-- Row 1: Top Header (Clean Minimal Session Bar) -->
-    <header class="app-header">
-      <div class="header-left">
-        <div class="status-badge">
-          <span class="status-dot online"></span>
-          <span id="connected-pc-name" class="pc-name">Windows PC</span>
-          <span id="latency-badge" class="latency-pill">2ms</span>
-        </div>
-      </div>
-      <div class="header-right">
-        <button id="btn-voice-control" class="btn-action-voice" title="Voice Commands & Speech Dictation">
-          <span>🎙️ Voice</span>
+      <p class="section-label">Quick actions</p>
+      <div class="list-group">
+        <button id="btn-quick-lock" class="list-row">
+          <div class="list-row-left">
+            <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <span class="list-row-title">Lock PC</span>
+          </div>
+          <span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
         </button>
-        <button id="btn-panic-mode" class="btn-action-panic" title="Boss Key: Hide screen & mute sound instantly">
-          <span>🚨 Boss</span>
+        <button id="btn-quick-hide" class="list-row">
+          <div class="list-row-left">
+            <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>
+            <span class="list-row-title">Hide all windows</span>
+          </div>
+          <span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
         </button>
-        <button id="btn-emergency-lock" class="btn-action-lock" title="Lock PC Instantly">
-          <span>🔒 Lock</span>
+        <button id="btn-quick-find" class="list-row">
+          <div class="list-row-left">
+            <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <div class="list-row-text">
+              <div class="list-row-title">Find my PC</div>
+              <div id="home-find-sub" class="list-row-sub"></div>
+            </div>
+          </div>
+          <span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </button>
+        <button class="list-row" data-nav="more">
+          <div class="list-row-left">
+            <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>
+            <span class="list-row-title">More tools</span>
+          </div>
+          <span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
         </button>
       </div>
-    </header>
+    </section>
 
-    <!-- Update Alert Banner (Shown when new GitHub release is available) -->
-    <div id="update-alert-banner" class="update-alert-banner hidden">
-      <div class="update-banner-left">
-        <span class="update-pulse-dot"></span>
-        <span id="update-banner-text">🚀 New Version Available!</span>
+    <!-- 03 · MOUSE -->
+    <section id="screen-mouse" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Mouse</h1>
+
+      <div id="touch-surface" class="touchpad-surface">
+        <div id="gesture-indicator" class="gesture-pill"></div>
+        <p class="touchpad-main-hint">Move your finger here</p>
+        <p class="touchpad-sub-hint">Tap to click · two fingers to scroll</p>
       </div>
-      <div class="update-banner-actions">
-        <button id="btn-apply-update" class="btn-update-apply">Update PC</button>
-        <button id="btn-dismiss-update" class="btn-update-dismiss" title="Dismiss">✕</button>
+
+      <div class="grid-2" style="margin-top: 14px;">
+        <button id="btn-left-click" class="btn-primary">Left click</button>
+        <button id="btn-right-click" class="btn-secondary">Right click</button>
       </div>
-    </div>
 
-    <!-- Row 2: Scrollable Main Content -->
-    <main class="main-content">
-
-      <!-- ================= TAB 1: TRACKPAD ================= -->
-      <section id="tab-trackpad" class="tab-panel active">
-        <div class="trackpad-screen">
-          <!-- Top Speed & Scroll Header -->
-          <div class="trackpad-top-bar">
-            <div class="speed-toggle">
-              <span class="bar-tag">Speed:</span>
-              <button class="btn-speed active" data-sens="1.0">1x</button>
-              <button class="btn-speed" data-sens="1.6">1.5x</button>
-              <button class="btn-speed" data-sens="2.4">2.5x</button>
-            </div>
-            <div class="scroll-actions">
-              <button class="btn-scroll" id="btn-scroll-up">▲ Scroll</button>
-              <button class="btn-scroll" id="btn-scroll-down">▼ Scroll</button>
-            </div>
-          </div>
-
-          <!-- Clean Full Touchpad Surface -->
-          <div id="touch-surface" class="touch-surface">
-            <div id="virtual-pointer" class="virtual-pointer"></div>
-            <div id="gesture-indicator" class="gesture-indicator"></div>
-            <div class="touch-guidelines">
-              <div class="touch-icon-wrap">+</div>
-              <p class="touch-main-text">Touch to Move • Tap to Click</p>
-              <p class="touch-sub-text">Pinch to Zoom · 2-Finger Scroll · 3-Finger Multitask</p>
-            </div>
-          </div>
-
-          <!-- Bottom Left, Middle & Right Click Pads -->
-          <div class="touch-click-pads">
-            <button id="btn-left-click" class="pad-btn pad-left">
-              <span class="pad-title">LEFT CLICK</span>
-            </button>
-            <button id="btn-middle-click" class="pad-btn pad-mid">
-              <span class="pad-title">MID</span>
-            </button>
-            <button id="btn-right-click" class="pad-btn pad-right">
-              <span class="pad-title">RIGHT CLICK</span>
-            </button>
-          </div>
+      <div class="card scroll-bar-card" style="margin-top: 12px;">
+        <span style="font-size: 15.5px; font-weight: 600;">Scroll</span>
+        <div class="scroll-btn-pair">
+          <button id="btn-scroll-up" class="icon-tile-btn" aria-label="Scroll up"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"/></svg></button>
+          <button id="btn-scroll-down" class="icon-tile-btn" aria-label="Scroll down"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
-      </section>
+      </div>
 
-      <!-- ================= TAB 2: REMOTE & KEYS ================= -->
-      <section id="tab-remote" class="tab-panel">
-        <!-- Sub-Mode Switcher Pills (Horizontal Scroll) -->
-        <div class="segmented-pills">
-          <button class="sub-pill active" data-sub="keys">⌨️ Keys</button>
-          <button class="sub-pill" data-sub="media">🎵 Media</button>
-          <button class="sub-pill" data-sub="presenter">📽️ Slides</button>
-          <button class="sub-pill" data-sub="gaming">🎮 Gamepad</button>
-          <button class="sub-pill" data-sub="custom">🛠️ Custom</button>
+      <p class="section-label">Pointer speed</p>
+      <div class="segmented">
+        <button class="seg-btn" data-speed="0.7">Slow</button>
+        <button class="seg-btn active" data-speed="1.2">Normal</button>
+        <button class="seg-btn" data-speed="2.2">Fast</button>
+      </div>
+    </section>
+
+    <!-- 04 · KEYBOARD -->
+    <section id="screen-keyboard" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Keyboard</h1>
+
+      <textarea id="kb-text-input" rows="3" class="text-card" placeholder="Type here and tap Send"></textarea>
+      <button id="btn-kb-send" class="btn-primary" style="margin-top: 12px;">Send to PC</button>
+
+      <p class="section-label">Shortcuts</p>
+      <div class="grid-2">
+        <button class="shortcut-card" data-shortcut="win+d">Show desktop</button>
+        <button class="shortcut-card" data-shortcut="alt+tab">Switch app</button>
+        <button class="shortcut-card" data-shortcut="ctrl+c">Copy</button>
+        <button class="shortcut-card" data-shortcut="ctrl+v">Paste</button>
+        <button class="shortcut-card" data-shortcut="alt+f4">Close window</button>
+        <button class="shortcut-card" data-shortcut="ctrl+shift+esc">Task manager</button>
+      </div>
+
+      <p class="section-label">Keys</p>
+      <div class="grid-4">
+        <button class="key-chip" data-key="escape">Esc</button>
+        <button class="key-chip" data-key="tab">Tab</button>
+        <button class="key-chip" data-key="enter">Enter</button>
+        <button class="key-chip" data-key="delete">Delete</button>
+      </div>
+
+      <button id="btn-kb-more-toggle" class="drawer-toggle-btn">More keys &amp; shortcuts ▾</button>
+      <div id="kb-more-drawer" class="hidden stack-10" style="margin-top: 8px;">
+        <div class="grid-4">
+          <button class="key-chip" data-key="backspace">Bksp</button>
+          <button class="key-chip" data-key="space">Space</button>
+          <button class="key-chip" data-shortcut="win">Win</button>
+          <button class="key-chip" data-key="f5">F5</button>
+          <button class="key-chip" data-key="arrowleft">←</button>
+          <button class="key-chip" data-key="arrowup">↑</button>
+          <button class="key-chip" data-key="arrowdown">↓</button>
+          <button class="key-chip" data-key="arrowright">→</button>
         </div>
-
-        <!-- Sub 1: Typing & Shortcuts -->
-        <div id="sub-keys" class="sub-panel active">
-          <div class="app-card">
-            <!-- Virtual Modifier Keys Strip -->
-            <div class="modifier-strip">
-              <button class="btn-mod-key btn-key-tile" data-key="esc">Esc</button>
-              <button class="btn-mod-key btn-key-tile" data-key="tab">Tab</button>
-              <button class="btn-mod-key btn-key-tile" data-key="win">Win ⊞</button>
-              <button class="btn-mod-key btn-key-tile" data-shortcut="ctrl+a">Ctrl+A</button>
-              <button class="btn-mod-key btn-key-tile" data-shortcut="ctrl+c">Ctrl+C</button>
-              <button class="btn-mod-key btn-key-tile" data-shortcut="ctrl+v">Ctrl+V</button>
-              <button class="btn-mod-key btn-key-tile" data-key="backspace">⌫</button>
-              <button class="btn-mod-key btn-key-tile" data-key="enter">↵ Enter</button>
-            </div>
-
-            <form id="type-form" class="type-box">
-              <input type="text" id="type-text-input" placeholder="Type text to send to PC..." class="input-field">
-              <button type="submit" class="btn btn-primary" style="flex-shrink: 0; min-width: 80px;">Send</button>
-            </form>
-
-            <!-- 1. Text & Editing Shortcuts (Ctrl) -->
-            <span class="card-section-label">📋 EDIT & TEXT SHORTCUTS (CTRL)</span>
-            <div class="grid-2">
-              <button class="btn-tile" data-shortcut="ctrl+a">
-                <span class="tile-icon-badge badge-blue">✨</span>
-                <span class="tile-text">Select All (Ctrl+A)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+c">
-                <span class="tile-icon-badge badge-cyan">📋</span>
-                <span class="tile-text">Copy (Ctrl+C)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+x">
-                <span class="tile-icon-badge badge-red">✂️</span>
-                <span class="tile-text">Cut (Ctrl+X)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+v">
-                <span class="tile-icon-badge badge-green">📥</span>
-                <span class="tile-text">Paste (Ctrl+V)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+z">
-                <span class="tile-icon-badge badge-orange">↩️</span>
-                <span class="tile-text">Undo (Ctrl+Z)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+y">
-                <span class="tile-icon-badge badge-purple">↪️</span>
-                <span class="tile-text">Redo (Ctrl+Y)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+s">
-                <span class="tile-icon-badge badge-indigo">💾</span>
-                <span class="tile-text">Save (Ctrl+S)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+f">
-                <span class="tile-icon-badge badge-amber">🔍</span>
-                <span class="tile-text">Find (Ctrl+F)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+p">
-                <span class="tile-icon-badge badge-blue">🖨️</span>
-                <span class="tile-text">Print (Ctrl+P)</span>
-              </button>
-              <button class="btn-tile" data-key="f2">
-                <span class="tile-icon-badge badge-cyan">✏️</span>
-                <span class="tile-text">Rename (F2)</span>
-              </button>
-            </div>
-
-            <!-- 2. Browser & Web Navigation -->
-            <span class="card-section-label" style="margin-top: 18px;">🌐 BROWSER & TABS</span>
-            <div class="grid-2">
-              <button class="btn-tile" data-shortcut="ctrl+t">
-                <span class="tile-icon-badge badge-green">➕</span>
-                <span class="tile-text">New Tab (Ctrl+T)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+w">
-                <span class="tile-icon-badge badge-red">✖️</span>
-                <span class="tile-text">Close Tab (Ctrl+W)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+shift+t">
-                <span class="tile-icon-badge badge-cyan">🔄</span>
-                <span class="tile-text">Reopen Tab</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+l">
-                <span class="tile-icon-badge badge-blue">🔗</span>
-                <span class="tile-text">URL Bar (Ctrl+L)</span>
-              </button>
-              <button class="btn-tile" data-key="f5">
-                <span class="tile-icon-badge badge-amber">↻</span>
-                <span class="tile-text">Reload (F5)</span>
-              </button>
-              <button class="btn-tile" data-key="f11">
-                <span class="tile-icon-badge badge-purple">⛶</span>
-                <span class="tile-text">Full Screen (F11)</span>
-              </button>
-            </div>
-
-            <!-- 3. Windows Power Tools & Super Keys -->
-            <span class="card-section-label" style="margin-top: 18px;">🪟 WINDOWS TOOLS & APP SWITCHING</span>
-            <div class="grid-2">
-              <button class="btn-tile" data-shortcut="win+shift+s">
-                <span class="tile-icon-badge badge-cyan">📸</span>
-                <span class="tile-text">Screenshot (Win+Shift+S)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+v">
-                <span class="tile-icon-badge badge-purple">📑</span>
-                <span class="tile-text">Clipboard History (Win+V)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+.">
-                <span class="tile-icon-badge badge-amber">😀</span>
-                <span class="tile-text">Emoji Picker (Win+.)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+d">
-                <span class="tile-icon-badge badge-blue">🪟</span>
-                <span class="tile-text">Show Desktop (Win+D)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+e">
-                <span class="tile-icon-badge badge-amber">📁</span>
-                <span class="tile-text">File Explorer (Win+E)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+r">
-                <span class="tile-icon-badge badge-green">🚀</span>
-                <span class="tile-text">Run Dialog (Win+R)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+i">
-                <span class="tile-icon-badge badge-indigo">⚙️</span>
-                <span class="tile-text">Settings (Win+I)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="win+x">
-                <span class="tile-icon-badge badge-dark">⚡</span>
-                <span class="tile-text">Power Menu (Win+X)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="alt+tab">
-                <span class="tile-icon-badge badge-purple">🔀</span>
-                <span class="tile-text">Switch App (Alt+Tab)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="alt+f4">
-                <span class="tile-icon-badge badge-red">❌</span>
-                <span class="tile-text">Close App (Alt+F4)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="ctrl+shift+esc">
-                <span class="tile-icon-badge badge-orange">📊</span>
-                <span class="tile-text">Task Manager</span>
-              </button>
-            </div>
-
-            <!-- 4. Special & Navigation Keys -->
-            <span class="card-section-label" style="margin-top: 18px;">🔤 SPECIAL & NAVIGATION KEYS</span>
-            <div class="grid-3">
-              <button class="btn-key-tile" data-key="escape">ESC</button>
-              <button class="btn-key-tile" data-key="tab">TAB</button>
-              <button class="btn-key-tile" data-key="space">SPACE</button>
-              <button class="btn-key-tile" data-key="backspace">⌫ BKSP</button>
-              <button class="btn-key-tile btn-key-accent" data-key="enter">ENTER ↵</button>
-              <button class="btn-key-tile" data-key="delete">DEL</button>
-              <button class="btn-key-tile" data-key="home">HOME</button>
-              <button class="btn-key-tile" data-key="end">END</button>
-              <button class="btn-key-tile" data-shortcut="win">🪟 WIN</button>
-              <button class="btn-key-tile" data-key="arrowleft">◄ Left</button>
-              <button class="btn-key-tile" data-key="arrowup">▲ Up</button>
-              <button class="btn-key-tile" data-key="arrowdown">▼ Down</button>
-              <button class="btn-key-tile" data-key="arrowright">► Right</button>
-              <button class="btn-key-tile" data-key="pageup">PAGE UP</button>
-              <button class="btn-key-tile" data-key="pagedown">PAGE DN</button>
-            </div>
-          </div>
+        <div class="grid-2">
+          <button class="shortcut-card" data-shortcut="ctrl+a">Select All</button>
+          <button class="shortcut-card" data-shortcut="ctrl+z">Undo</button>
+          <button class="shortcut-card" data-shortcut="ctrl+t">New Tab</button>
+          <button class="shortcut-card" data-shortcut="ctrl+w">Close Tab</button>
+          <button class="shortcut-card" data-shortcut="win+shift+s">Screenshot</button>
+          <button class="shortcut-card" data-shortcut="f11">Full screen</button>
         </div>
+      </div>
+    </section>
 
-        <!-- Sub 2: Media Remote -->
-        <div id="sub-media" class="sub-panel">
-          <div class="app-card text-center">
-            <h3 style="margin-bottom: 20px; font-weight: 800;">Media Controller</h3>
-            
-            <div class="media-big-controls">
-              <button class="btn-media-round" data-shortcut="prev_track" title="Previous Track">⏮</button>
-              <button class="btn-media-round-primary" data-shortcut="play_pause" title="Play / Pause">⏯</button>
-              <button class="btn-media-round" data-shortcut="next_track" title="Next Track">⏭</button>
-            </div>
+    <!-- 05 · MEDIA -->
+    <section id="screen-media" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Media</h1>
 
-            <div class="volume-container" style="margin-top: 16px;">
-              <span class="card-section-label">🔊 VOLUME CONTROLS</span>
-              <div class="grid-3" style="margin-top: 10px;">
-                <button class="btn-volume-box" data-shortcut="volume_down">
-                  <span class="vol-icon badge-indigo">🔉</span>
-                  <span>Volume -</span>
-                </button>
-                <button class="btn-volume-box btn-mute-box" data-shortcut="volume_mute">
-                  <span class="vol-icon badge-red">🔇</span>
-                  <span>Mute</span>
-                </button>
-                <button class="btn-volume-box" data-shortcut="volume_up">
-                  <span class="vol-icon badge-indigo">🔊</span>
-                  <span>Volume +</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Screen Brightness Control -->
-            <div class="brightness-container" style="margin-top: 20px;">
-              <div class="flex-between" style="align-items: center; margin-bottom: 8px;">
-                <span class="card-section-label" style="margin-bottom: 0;">☀️ PC SCREEN BRIGHTNESS</span>
-                <span id="brightness-val-badge" class="badge-pill-cyan">100%</span>
-              </div>
-              <div class="slider-row">
-                <span style="font-size: 16px;">🔅</span>
-                <input type="range" id="brightness-slider" min="0" max="100" value="100" class="custom-range-slider">
-                <span style="font-size: 16px;">🔆</span>
-              </div>
-              <div class="grid-4" style="margin-top: 10px;">
-                <button class="btn-preset-chip" data-brightness="25">25%</button>
-                <button class="btn-preset-chip" data-brightness="50">50%</button>
-                <button class="btn-preset-chip" data-brightness="75">75%</button>
-                <button class="btn-preset-chip" data-brightness="100">100%</button>
-              </div>
-            </div>
-          </div>
+      <div class="card transport-card">
+        <p class="transport-label">Play / Pause</p>
+        <div class="transport-row">
+          <button id="btn-media-prev" class="circle-ctrl" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="2.5" height="14"/><polygon points="19 5 9 12 19 19 19 5"/></svg></button>
+          <button id="btn-media-play" class="circle-play" aria-label="Play or Pause"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg></button>
+          <button id="btn-media-next" class="circle-ctrl" aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 5 15 12 5 19 5 5"/><rect x="17.5" y="5" width="2.5" height="14"/></svg></button>
         </div>
+      </div>
 
-        <!-- Sub 3: Presentation Slides -->
-        <div id="sub-presenter" class="sub-panel">
-          <div class="app-card">
-            <h3>📽️ Presentation Remote</h3>
-            <div class="grid-2" style="margin: 16px 0;">
-              <button class="btn-huge-slide badge-green-glow" data-shortcut="pagedown">
-                <span class="huge-icon">⏭</span>
-                <strong>NEXT SLIDE</strong>
-              </button>
-              <button class="btn-huge-slide badge-blue-glow" data-shortcut="pageup">
-                <span class="huge-icon">⏮</span>
-                <strong>PREV SLIDE</strong>
-              </button>
-            </div>
-            <div class="grid-2">
-              <button class="btn-tile" data-key="f5">
-                <span class="tile-icon-badge badge-green">▶</span>
-                <span class="tile-text">Start (F5)</span>
-              </button>
-              <button class="btn-tile" data-shortcut="shift+f5">
-                <span class="tile-icon-badge badge-blue">▶</span>
-                <span class="tile-text">Current Slide</span>
-              </button>
-              <button class="btn-tile" data-key="b">
-                <span class="tile-icon-badge badge-dark">⬛</span>
-                <span class="tile-text">Black Screen</span>
-              </button>
-              <button class="btn-tile" data-key="escape">
-                <span class="tile-icon-badge badge-red">⏹</span>
-                <span class="tile-text">Exit Slides</span>
-              </button>
-            </div>
-          </div>
+      <div class="card slider-card" style="margin-top: 12px;">
+        <div class="slider-head">
+          <span class="slider-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Volume</span>
+          <span id="vol-val" class="slider-val">60%</span>
         </div>
+        <input id="vol-slider" type="range" min="0" max="100" value="60" class="range-input" aria-label="Volume">
+      </div>
 
-        <!-- Sub 4: Gaming Controls -->
-        <div id="sub-gaming" class="sub-panel">
-          <div class="app-card">
-            <h3>🎮 Gamepad Remote</h3>
-            <div class="dpad-box">
-              <button class="btn-dpad-key" data-key="w">W</button>
-              <div class="dpad-middle-row">
-                <button class="btn-dpad-key" data-key="a">A</button>
-                <button class="btn-dpad-key" data-key="s">S</button>
-                <button class="btn-dpad-key" data-key="d">D</button>
-              </div>
-            </div>
-            <div class="grid-2" style="margin-top: 16px;">
-              <button class="btn-action-pad" data-key="space">SPACE (Jump)</button>
-              <button class="btn-action-pad" data-key="shift">SHIFT (Sprint)</button>
-              <button class="btn-action-pad" data-key="e">E (Interact)</button>
-              <button class="btn-action-pad" data-key="r">R (Reload)</button>
-            </div>
-          </div>
+      <div class="card slider-card" style="margin-top: 12px;">
+        <div class="slider-head">
+          <span class="slider-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg> Brightness</span>
+          <span id="bright-val" class="slider-val">80%</span>
         </div>
-
-        <!-- Sub 5: Custom Buttons -->
-        <div id="sub-custom" class="sub-panel">
-          <div class="app-card">
-            <div class="card-header">
-              <h3>🛠️ Custom Actions</h3>
-              <button id="btn-add-custom-btn" class="btn btn-sm btn-primary">+ Add Button</button>
-            </div>
-
-            <div id="custom-buttons-container" class="grid-2" style="margin-top: 12px;"></div>
-          </div>
+        <input id="bright-slider" type="range" min="0" max="100" value="80" class="range-input" aria-label="Brightness">
+        <div class="grid-4" style="margin-top: 12px;">
+          <button class="preset-chip" data-brightness="25">25%</button>
+          <button class="preset-chip" data-brightness="50">50%</button>
+          <button class="preset-chip active" data-brightness="75">75%</button>
+          <button class="preset-chip" data-brightness="100">100%</button>
         </div>
-      </section>
+      </div>
 
-      <!-- ================= TAB 3: LIVE VIEW (SCREEN & WEBCAM) ================= -->
-      <section id="tab-screen" class="tab-panel">
-        <div class="segmented-pills">
-          <button class="view-pill active" data-view="screen">🖥️ Desktop</button>
-          <button class="view-pill" data-view="windows">🪟 Taskbar Apps</button>
-          <button class="view-pill" data-view="webcam">📷 PC Webcam</button>
-        </div>
-
-        <!-- PC Screen Mirroring View -->
-        <div id="view-screen" class="view-panel active">
-          <div class="app-card live-view-card">
-            <div class="card-header-stack">
-              <div class="header-row-1">
-                <div class="flex gap-2" style="align-items: center;">
-                  <span id="screen-stream-badge" class="live-pill-tag">⚡ 60 FPS</span>
-                  <span id="screen-stream-codec" class="badge-tag-mini" style="font-size: 10px; color: #00F2FE; background: rgba(0,242,254,0.12); padding: 2px 7px; border-radius: 6px; font-weight: 800; border: 1px solid rgba(0,242,254,0.3);">WebRTC</span>
-                </div>
-                <div class="flex gap-2">
-                  <button id="btn-toggle-stream" class="btn btn-primary btn-sm">▶ Start Stream</button>
-                  <button id="btn-screen-fs" class="btn btn-tool btn-sm">⛶ Fullscreen</button>
-                </div>
-              </div>
-              <div class="header-row-2">
-                <span class="bar-tag" style="margin-right: 4px;">Displays:</span>
-                <div id="monitors-pill-container" class="monitors-pills"></div>
-              </div>
-            </div>
-
-            <!-- Enhanced Live Screen Viewport (Hardware 60 FPS Video + JPEG Fallback) -->
-            <div id="screen-viewport" class="stream-viewport-large">
-              <video id="screen-video" class="stream-img-large hidden" autoplay playsinline muted></video>
-              <img id="screen-img" alt="PC Screen" class="stream-img-large hidden">
-              <div id="screen-placeholder" class="stream-placeholder">
-                <div class="stream-center-icon">🖥️</div>
-                <p style="font-size: 16px; font-weight: 800; color: #fff;">Desktop Screen Mirror</p>
-                <p style="font-size: 12px; margin-top: 4px; color: var(--text-muted);">Tap "Start Stream" above for smooth 60 FPS remote</p>
-              </div>
-              <!-- Touch Ripple Effect Target -->
-              <div id="touch-ripple" class="touch-ripple"></div>
-            </div>
-            
-            <div class="stream-footer-hint">
-              <span>💡 <strong>Touch to Click</strong>: Tap directly on the live screen to click that point on your PC</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Taskbar Running Apps Live Monitor & Stream View -->
-        <div id="view-windows" class="view-panel">
-          <!-- Active Single-App Stream Viewport (Hidden until user clicks 'Stream' on an app) -->
-          <div id="app-stream-container" class="app-card live-view-card hidden" style="margin-bottom: 14px;">
-            <div class="card-header">
-              <div class="flex gap-2" style="align-items: center;">
-                <span id="active-app-icon" style="font-size: 20px;">🪟</span>
-                <div>
-                  <h4 id="active-app-title" style="font-size: 13px; font-weight: 800; color: #fff;">App Window Stream</h4>
-                  <span id="active-app-sub" style="font-size: 11px; color: var(--text-muted);">Process Name</span>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button id="btn-stop-app-stream" class="btn btn-sm btn-danger">⏹ Stop</button>
-                <button id="btn-focus-active-app" class="btn btn-sm btn-tool">⚡ Front</button>
-              </div>
-            </div>
-            <div id="app-stream-viewport" class="stream-viewport-large">
-              <img id="app-stream-img" alt="App Screen" class="stream-img-large">
-            </div>
-          </div>
-
-          <!-- Apps Grid Overview Card -->
-          <div class="app-card">
-            <div class="card-header">
-              <div class="flex gap-2" style="align-items: center;">
-                <span style="font-size: 20px;">🪟</span>
-                <div>
-                  <h3>Taskbar Running Apps</h3>
-                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Live screen previews of apps open in your PC taskbar</p>
-                </div>
-              </div>
-              <button id="btn-refresh-windows" class="btn btn-sm btn-tool">↻ Refresh</button>
-            </div>
-
-            <!-- Grid of Open Apps -->
-            <div id="app-windows-grid" class="app-windows-grid" style="margin-top: 12px;">
-              <div class="loading-text">Detecting open taskbar applications...</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PC Webcam View -->
-        <div id="view-webcam" class="view-panel">
-          <div class="app-card live-view-card">
-            <div class="card-header">
-              <span class="live-pill-tag badge-purple-pill">📷 WEBCAM STREAM</span>
-              <button id="btn-toggle-webcam" class="btn btn-primary btn-sm">▶ Start Camera</button>
-            </div>
-
-            <div id="webcam-viewport" class="stream-viewport-large">
-              <img id="webcam-img" alt="PC Camera" class="stream-img-large hidden">
-              <div id="webcam-placeholder" class="stream-placeholder">
-                <div class="stream-center-icon">📷</div>
-                <p style="font-size: 16px; font-weight: 800; color: #fff;">Live PC Camera</p>
-                <p style="font-size: 12px; margin-top: 4px; color: var(--text-muted);">Tap "Start Camera" to preview PC webcam</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= TAB 4: FILES & CLIPBOARD ================= -->
-      <section id="tab-files" class="tab-panel">
-        <div class="segmented-pills">
-          <button class="file-pill active" data-filetab="files">📁 File Explorer</button>
-          <button class="file-pill" data-filetab="clipboard">📋 Clipboard Sync</button>
-          <button class="file-pill" data-filetab="media">🎬 PC Media Server</button>
-        </div>
-
-        <!-- Sub: File Explorer -->
-        <div id="filetab-files" class="file-sub-panel active">
-          <div class="app-card">
-            <div class="card-header">
-              <h3>📁 Files</h3>
-              <label class="btn btn-primary btn-sm upload-btn">
-                <span>⬆ Upload</span>
-                <input type="file" id="file-uploader" style="display: none;">
-              </label>
-            </div>
-
-            <!-- Upload Progress HUD -->
-            <div id="transfer-hud" class="transfer-hud hidden">
-              <div class="hud-top">
-                <span id="transfer-filename">Uploading file...</span>
-                <span id="transfer-percent" style="color: var(--cyan); font-weight: 800;">0%</span>
-              </div>
-              <div class="progress-track"><div id="transfer-bar-fill" class="progress-bar"></div></div>
-              <div class="hud-meta">
-                <span id="transfer-speed">Speed: -- MB/s</span>
-                <span id="transfer-eta">ETA: --</span>
-              </div>
-            </div>
-
-            <div class="quick-folders" id="quick-folders"></div>
-            <div class="breadcrumb-box" id="crumb-current-path">Desktop</div>
-            <div class="file-items-list" id="file-list-container">
-              <div class="loading-text">Loading files...</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sub: Universal Clipboard -->
-        <div id="filetab-clipboard" class="file-sub-panel">
-          <div class="app-card">
-            <div class="card-header">
-              <h3>📋 Clipboard</h3>
-              <button id="btn-clear-clipboard" class="btn btn-sm btn-danger">Clear</button>
-            </div>
-
-            <div class="clip-field">
-              <label class="card-section-label">📥 PC CLIPBOARD (LIVE)</label>
-              <textarea id="clip-pc-text" rows="3" readonly class="input-field" placeholder="Tap 'Fetch from PC' below..."></textarea>
-              <button id="btn-get-clipboard" class="btn btn-tool" style="width: 100%; margin-top: 8px;">📥 Fetch PC Clipboard</button>
-            </div>
-
-            <div class="clip-field" style="margin-top: 16px;">
-              <label class="card-section-label">📤 SEND TEXT TO PC</label>
-              <textarea id="clip-phone-text" rows="3" class="input-field" placeholder="Type text here to paste into PC..."></textarea>
-              <button id="btn-set-clipboard" class="btn btn-primary" style="width: 100%; margin-top: 8px;">📤 Send to PC Clipboard</button>
-            </div>
-
-            <div style="margin-top: 16px;">
-              <span class="card-section-label">🕒 RECENT CLIPBOARD HISTORY</span>
-              <div id="clip-history-container" class="history-chips"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sub: PC Media Server -->
-        <div id="filetab-media" class="file-sub-panel">
-          <div class="app-card">
-            <div class="card-header">
-              <div class="flex gap-2" style="align-items: center;">
-                <span style="font-size: 22px;">🎬</span>
-                <div>
-                  <h3>PC Media Server</h3>
-                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Stream PC movies, music & photos directly to phone</p>
-                </div>
-              </div>
-              <button id="btn-refresh-media" class="btn btn-sm btn-tool">↻ Rescan</button>
-            </div>
-
-            <!-- Media Category Filter Pills -->
-            <div class="media-filter-bar">
-              <button class="media-filter-pill active" data-media-type="all">✨ All</button>
-              <button class="media-filter-pill" data-media-type="video">🎬 Videos</button>
-              <button class="media-filter-pill" data-media-type="audio">🎵 Music</button>
-              <button class="media-filter-pill" data-media-type="image">🖼️ Photos</button>
-            </div>
-
-            <!-- Media Search / Quick Filter Input -->
-            <div class="type-box" style="margin-top: 10px; margin-bottom: 8px;">
-              <input type="text" id="media-search-input" placeholder="Search movies, tracks, photos..." class="input-field" style="padding: 10px 14px; font-size: 12px;">
-            </div>
-
-            <!-- Media Folders Bar (Chips of scanned PC folders) -->
-            <div id="media-folders-chips" class="quick-folders" style="margin-bottom: 10px;"></div>
-
-            <!-- Media Stats Count Banner -->
-            <div class="media-stats-banner">
-              <span id="media-counts-text">Scanning PC media library...</span>
-              <span id="media-active-filter-badge" class="badge-tag-mini" style="font-size: 10px; color: var(--cyan); background: rgba(0, 242, 254, 0.12); padding: 2px 7px; border-radius: 6px; font-weight: 800;">Local Wi-Fi Stream</span>
-            </div>
-
-            <!-- Media Grid of Cards -->
-            <div id="media-grid-container" class="media-grid" style="margin-top: 12px;">
-              <div class="empty-state" style="grid-column: 1 / -1; padding: 32px 16px; text-align: center;">
-                <div style="font-size: 32px; margin-bottom: 8px;">🎬</div>
-                <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px;">PC Media Server</div>
-                <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Stream movies, music & photos from your PC</div>
-                <button class="btn btn-sm btn-tool" style="margin: 0 auto;" onclick="loadMediaLibrary()">📁 Load Media Files</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= TAB 5: DASHBOARD & PERFORMANCE ================= -->
-      <section id="tab-system" class="tab-panel">
-        <!-- 1. Find My PC Banner -->
-        <div class="app-card find-pc-banner">
-          <div class="find-pc-left">
-            <div class="bell-circle badge-amber-glow">🔔</div>
-            <div>
-              <strong style="font-size: 15px;">Find My PC</strong>
-              <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Play loud ring sound on computer</p>
-            </div>
-          </div>
-          <button id="btn-find-pc-toggle" class="btn btn-primary" style="flex-shrink: 0; min-width: 90px;">Ring PC</button>
-        </div>
-
-        <!-- 2. Quick App Launchers -->
-        <div class="app-card" style="margin-top: 12px;">
-          <h3>🚀 Quick App Launchers</h3>
-          <div id="quick-actions-grid" class="grid-2" style="margin-top: 10px;"></div>
-        </div>
-
-        <!-- 3. Live Hardware Resource Monitor (HUD) -->
-        <div class="app-card" style="margin-top: 12px;">
-          <div class="card-header">
-            <h3>📈 Live Hardware Monitor (HUD)</h3>
-            <span class="live-pill-tag">LIVE 2s</span>
-          </div>
-          <div class="grid-3" style="margin-top: 10px;">
-            <div class="stat-box">
-              <span class="stat-name">CPU USAGE</span>
-              <span id="stat-cpu" class="stat-number">-- %</span>
-              <div class="mini-bar"><div id="bar-cpu" class="bar-fill bar-fill-cpu"></div></div>
-            </div>
-            <div class="stat-box">
-              <span class="stat-name">RAM USAGE</span>
-              <span id="stat-ram" class="stat-number">-- GB</span>
-              <div class="mini-bar"><div id="bar-ram" class="bar-fill bar-fill-ram"></div></div>
-            </div>
-            <div class="stat-box">
-              <span class="stat-name">DISK (C:)</span>
-              <span id="stat-disk" class="stat-number">-- GB</span>
-              <div class="mini-bar"><div id="bar-disk" class="bar-fill bar-fill-disk"></div></div>
-            </div>
-          </div>
-          <div class="stat-footer" style="margin-top: 12px;">
-            <span id="stat-net" style="font-weight: 700; color: var(--cyan);">▲ 0 KB/s | ▼ 0 KB/s</span>
-            <span id="stat-cpu-model" style="font-size: 11px; color: var(--text-muted);">Processor</span>
-          </div>
-        </div>
-
-        <!-- 4. Laptop Battery & Smart Charger Alert HUD -->
-        <div class="app-card" id="card-battery-hud" style="margin-top: 12px;">
-          <div class="card-header">
-            <div class="flex gap-2" style="align-items: center;">
-              <span id="battery-icon" style="font-size: 20px;">🔋</span>
-              <h3 id="stat-battery-title">Battery & Charger HUD</h3>
-            </div>
-            <span id="stat-battery-percent" class="badge-pill-green">--%</span>
-          </div>
-          <div class="mini-bar" style="height: 10px; margin-top: 10px;">
-            <div id="bar-battery" class="bar-fill bar-fill-battery" style="width: 0%;"></div>
-          </div>
-          <div class="flex-between" style="margin-top: 8px; font-size: 12px;">
-            <span id="stat-battery-status" style="font-weight: 700; color: #fff;">Detecting power source...</span>
-            <span id="stat-battery-time" style="color: var(--text-muted);">--</span>
-          </div>
-          <div class="smart-alert-pill" style="margin-top: 10px;">
-            <span>🔔 <strong>Smart Health Guard:</strong> Auto-alerts phone at 100% (unplug) & 20% (low)</span>
-          </div>
-        </div>
-
-        <!-- 5. Paired Devices -->
-        <div class="app-card" style="margin-top: 12px;">
-          <div class="card-header">
-            <h3>📱 Connected Devices</h3>
-            <button id="btn-revoke-all" class="btn btn-sm btn-danger">Disconnect All</button>
-          </div>
-          <div id="paired-devices-container" class="devices-list"></div>
-        </div>
-      </section>
-
-      <!-- ================= TAB 6: SECURITY & ANTI-THEFT HUB ================= -->
-      <section id="tab-security" class="tab-panel">
-        
-        <!-- 1. Hero Anti-Theft Sentry Card -->
-        <div class="app-card sentry-hero-card" id="sentry-card">
-          <div class="sentry-header">
-            <div class="sentry-shield-wrap" id="sentry-shield-visual">
-              <span class="sentry-icon" id="sentry-icon-emoji">🛡️</span>
-              <div class="sentry-radar-ring"></div>
-            </div>
-            <div class="sentry-title-wrap">
-              <div class="flex-between">
-                <span class="sentry-badge" id="sentry-status-badge">DISARMED</span>
-                <span id="sentry-countdown" class="sentry-timer hidden">10s</span>
-              </div>
-              <h2 class="sentry-title">Anti-Theft Sentry</h2>
-              <p class="sentry-subtitle" id="sentry-desc-text">Cafe & Library Vault. Sounds 100% siren & alerts phone if laptop is moved or charger is unplugged.</p>
-            </div>
-          </div>
-
-          <!-- Sentry Action Button -->
-          <div class="sentry-action-wrap">
-            <button id="btn-toggle-sentry" class="btn-sentry-main btn-sentry-arm">
-              <span class="sentry-btn-icon">🚨</span>
-              <span id="btn-sentry-text">ARM SENTRY (10s)</span>
-            </button>
-          </div>
-
-          <!-- Tripwire Sensors Grid -->
-          <div class="sentry-tripwires">
-            <div class="tripwire-item" id="tripwire-power">
-              <div class="tripwire-icon">🔌</div>
-              <div class="tripwire-info">
-                <span class="tripwire-name">Charger Unplug</span>
-                <span class="tripwire-status" id="tripwire-power-val">AC Monitored</span>
-              </div>
-            </div>
-            <div class="tripwire-item" id="tripwire-motion">
-              <div class="tripwire-icon">🖱️</div>
-              <div class="tripwire-info">
-                <span class="tripwire-name">Motion / Touch</span>
-                <span class="tripwire-status">15px Sensitivity</span>
-              </div>
-            </div>
-            <div class="tripwire-item" id="tripwire-siren">
-              <div class="tripwire-icon">🔊</div>
-              <div class="tripwire-info">
-                <span class="tripwire-name">Police Siren</span>
-                <span class="tripwire-status">Max Vol + Red Flash</span>
-              </div>
-            </div>
-            <div class="tripwire-item" id="tripwire-photo">
-              <div class="tripwire-icon">📷</div>
-              <div class="tripwire-info">
-                <span class="tripwire-name">Stealth Photo</span>
-                <span class="tripwire-status">Instant Phone Push</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. CCTV Stealth PC Guard Card -->
-        <div class="app-card" style="margin-top: 14px;">
-          <div class="card-header">
-            <div class="flex gap-2" style="align-items: center;">
-              <span style="font-size: 20px;">📷</span>
-              <h3>CCTV Stealth Guard</h3>
-            </div>
-            <label class="switch-toggle">
-              <input type="checkbox" id="toggle-cctv-guard">
-              <span class="slider-round"></span>
-            </label>
-          </div>
-          <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
-            Captures stealth webcam snapshot & rings phone whenever physical mouse movement is detected.
-          </p>
-
-          <!-- Last Intruder Snapshot Preview Box -->
-          <div id="intruder-preview-box" class="intruder-preview-card hidden" style="margin-top: 12px;">
-            <div class="intruder-preview-header">
-              <span class="pulse-alarm-dot"></span>
-              <strong>🚨 Last Intruder Captured</strong>
-              <span id="intruder-preview-time" style="font-size: 11px; color: var(--text-muted);">Just now</span>
-            </div>
-            <div class="intruder-img-box">
-              <img id="intruder-preview-img" alt="Intruder Snapshot">
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Walk-Away Proximity Auto-Lock Card -->
-        <div class="app-card" style="margin-top: 14px;">
-          <div class="card-header">
-            <div class="flex gap-2" style="align-items: center;">
-              <span style="font-size: 20px;">🚶</span>
-              <h3>Walk-Away Auto-Lock</h3>
-            </div>
-            <label class="switch-toggle">
-              <input type="checkbox" id="toggle-walkaway-lock">
-              <span class="slider-round"></span>
-            </label>
-          </div>
-          <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
-            Automatically locks Windows workstation (<code style="color: var(--cyan);">Win+L</code>) when phone disconnects or goes out of Wi-Fi range.
-          </p>
-        </div>
-
-        <!-- 4. Emergency Actions & Lockdown Hub -->
-        <div class="app-card" style="margin-top: 14px;">
-          <div class="card-header">
-            <h3>🚨 Emergency Power & Lockdown</h3>
-          </div>
-          <div class="grid-2" style="margin-top: 10px;">
-            <button id="btn-sec-panic" class="btn-tile btn-tile-danger">
-              <span class="tile-icon-badge badge-red">🚨</span>
-              <span class="tile-text">Boss Key (Hide+Mute)</span>
-            </button>
-            <button id="btn-sec-lock" class="btn-tile btn-tile-amber">
-              <span class="tile-icon-badge badge-amber">🔒</span>
-              <span class="tile-text">Lock PC (Win+L)</span>
-            </button>
-            <button id="btn-sec-find-pc" class="btn-tile btn-tile-blue">
-              <span class="tile-icon-badge badge-blue">🔔</span>
-              <span class="tile-text">Ring PC Alarm</span>
-            </button>
-            <button id="btn-sec-sleep" class="btn-tile btn-tile-purple">
-              <span class="tile-icon-badge badge-purple">💤</span>
-              <span class="tile-text">Sleep PC</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 5. Security Audit Log -->
-        <div class="app-card" style="margin-top: 14px;">
-          <div class="card-header">
-            <h3>📜 Security Audit Logs</h3>
-            <button id="btn-refresh-sec-logs" class="btn btn-sm btn-tool">↻ Refresh</button>
-          </div>
-          <div id="sec-logs-container" class="security-logs-list" style="margin-top: 10px;">
-            <div class="loading-text">Loading audit logs...</div>
-          </div>
-        </div>
-
-      </section>
-
-    </main>
-
-    <!-- Row 3: Bottom Navigation Bar -->
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="trackpad">
-        <span class="nav-ico">🖱️</span>
-        <span class="nav-txt">Trackpad</span>
+      <button id="btn-media-mute" class="btn-secondary" style="margin-top: 12px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        <span id="media-mute-label">Mute</span>
       </button>
-      <button class="nav-btn" data-tab="remote">
-        <span class="nav-ico">⌨️</span>
-        <span class="nav-txt">Keys</span>
-      </button>
-      <button class="nav-btn" data-tab="screen">
-        <span class="nav-ico">🖥️</span>
-        <span class="nav-txt">Screen</span>
-      </button>
-      <button class="nav-btn" data-tab="files">
-        <span class="nav-ico">📁</span>
-        <span class="nav-txt">Files</span>
-      </button>
-      <button class="nav-btn" data-tab="security">
-        <span class="nav-ico">🛡️</span>
-        <span class="nav-txt">Sentry</span>
-      </button>
-      <button class="nav-btn" data-tab="system">
-        <span class="nav-ico">⚡</span>
-        <span class="nav-txt">Stats</span>
-      </button>
-    </nav>
+    </section>
 
-    <!-- Add Custom Button Modal Overlay -->
-    <div id="modal-add-button" class="modal-overlay hidden">
-      <div class="modal-card">
-        <h4 style="margin-bottom: 12px; font-size: 16px; font-weight: 800;">Add Custom Button</h4>
-        <input type="text" id="cust-btn-name" placeholder="Button Name (e.g. VS Code)" class="input-field">
-        <select id="cust-btn-icon" class="input-field" style="margin: 8px 0;">
-          <option value="💻">💻 Code</option>
-          <option value="🌐">🌐 Web Browser</option>
-          <option value="📁">📁 Files</option>
-          <option value="🚀">🚀 App</option>
-          <option value="🎵">🎵 Music</option>
-          <option value="🔒">🔒 Lock PC</option>
-        </select>
-        <select id="cust-btn-action-type" class="input-field">
-          <option value="app">Launch App (chrome, vscode, explorer, notepad)</option>
-          <option value="shortcut">Hotkey (ctrl+s, alt+tab, win+d)</option>
-        </select>
-        <input type="text" id="cust-btn-target" placeholder="Target key (e.g. chrome, ctrl+s)" class="input-field" style="margin: 8px 0;">
-        <div class="flex gap-2" style="margin-top: 12px;">
-          <button id="btn-save-cust-btn" class="btn btn-primary" style="flex: 1;">Save Button</button>
-          <button id="btn-cancel-cust-btn" class="btn btn-tool" style="flex: 1;">Cancel</button>
+    <!-- 06 · APP REMOTES -->
+    <section id="screen-app-remotes" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">App remotes</h1>
+
+      <div class="segmented" style="margin-bottom: 14px;">
+        <button class="seg-btn active" data-app-remote="youtube">YouTube</button>
+        <button class="seg-btn" data-app-remote="netflix">Netflix</button>
+        <button class="seg-btn" data-app-remote="spotify">Spotify</button>
+        <button class="seg-btn" data-app-remote="vlc">VLC</button>
+      </div>
+
+      <div class="card transport-card">
+        <p id="app-remote-status" class="transport-label">YouTube is playing</p>
+        <div class="transport-row">
+          <button id="btn-remote-rew" class="circle-ctrl">−10s</button>
+          <button id="btn-remote-play" class="circle-play" aria-label="Play or Pause"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg></button>
+          <button id="btn-remote-fwd" class="circle-ctrl">+10s</button>
+        </div>
+      </div>
+
+      <div id="app-remote-grid" class="grid-2" style="margin: 14px 0;"></div>
+      <button id="btn-remote-primary" class="btn-primary">Next video</button>
+      <p class="footnote">Works with the video playing in your PC browser or app.</p>
+    </section>
+
+    <!-- 07 · SLIDES -->
+    <section id="screen-slides" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Slides</h1>
+
+      <button class="slide-next-hero" data-shortcut="pagedown">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <span>Next slide</span>
+      </button>
+      <button class="slide-prev-hero" data-shortcut="pageup">Previous slide</button>
+
+      <div class="grid-2">
+        <button class="shortcut-card" data-key="f5">Start</button>
+        <button class="shortcut-card" data-shortcut="shift+f5">From this slide</button>
+        <button class="shortcut-card" data-key="b">Black screen</button>
+        <button class="shortcut-card" data-key="escape" style="color: var(--red);">Exit</button>
+      </div>
+      <p class="footnote">Tip: use the big buttons without looking at your phone.</p>
+    </section>
+
+    <!-- 08 · GAMEPAD -->
+    <section id="screen-gamepad" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Gamepad</h1>
+
+      <p class="section-label">Move</p>
+      <div class="wasd-grid">
+        <button class="wasd-key" data-hold-key="w">W</button>
+        <div class="wasd-row">
+          <button class="wasd-key" data-hold-key="a">A</button>
+          <button class="wasd-key" data-hold-key="s">S</button>
+          <button class="wasd-key" data-hold-key="d">D</button>
+        </div>
+      </div>
+
+      <p class="section-label">Actions</p>
+      <div class="grid-2">
+        <button class="action-pad-btn primary" data-hold-key="space">Jump (Space)</button>
+        <button class="action-pad-btn" data-hold-key="shift">Sprint (Shift)</button>
+        <button class="action-pad-btn" data-hold-key="e">Use (E)</button>
+        <button class="action-pad-btn" data-hold-key="r">Reload (R)</button>
+      </div>
+      <p class="footnote">Good for simple games and 3D viewers.</p>
+    </section>
+
+    <!-- 09 · SCREEN -->
+    <section id="screen-screen" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Screen</h1>
+
+      <div class="segmented">
+        <button class="seg-btn active" data-live-tab="desktop">Desktop</button>
+        <button class="seg-btn" data-live-tab="apps">Apps</button>
+        <button class="seg-btn" data-live-tab="camera">Camera</button>
+      </div>
+
+      <div id="screen-viewport" class="screen-viewport-wrap">
+        <div class="screen-frame-box">
+          <span id="screen-live-badge" class="live-badge hidden"><span class="live-badge-dot"></span> Live</span>
+          <video id="screen-video" class="screen-media hidden" autoplay playsinline muted></video>
+          <img id="screen-img" class="screen-media hidden" alt="PC Screen">
+          <div id="screen-placeholder" style="padding: 36px 20px; text-align: center; color: var(--text-secondary); font-size: 14px;">
+            Tap <strong>Start sharing</strong> to view your PC screen
+          </div>
+          <div id="screen-touch-ripple" class="touch-ripple"></div>
+        </div>
+      </div>
+
+      <p class="footnote" style="text-align: center; margin-bottom: 14px;">Tap on the picture to click on your PC</p>
+
+      <div id="displays-container" class="grid-2" style="margin-bottom: 12px;"></div>
+      <div class="stack-10">
+        <button id="btn-screen-fs" class="btn-secondary">Full screen</button>
+        <button id="btn-toggle-stream" class="btn-secondary">Start sharing</button>
+      </div>
+    </section>
+
+    <!-- 10 · OPEN APPS -->
+    <section id="screen-open-apps" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Open apps</h1>
+
+      <div class="segmented" style="margin-bottom: 12px;">
+        <button class="seg-btn" data-live-tab="desktop">Desktop</button>
+        <button class="seg-btn active" data-live-tab="apps">Apps</button>
+        <button class="seg-btn" data-live-tab="camera">Camera</button>
+      </div>
+
+      <div id="single-app-stream-card" class="card card-pad hidden" style="margin-bottom: 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong id="single-app-stream-title" style="font-size:14px;">App preview</strong>
+          <button id="btn-stop-single-app" class="btn-pill-danger-soft">Stop</button>
+        </div>
+        <img id="single-app-stream-img" class="screen-media" style="border-radius: 12px;" alt="Window stream">
+      </div>
+
+      <p class="section-label">Running on your PC</p>
+      <div id="open-apps-list" class="list-group"></div>
+      <p class="footnote">Tap Open to bring that window to the front of your PC.</p>
+    </section>
+
+    <!-- 11 · PC CAMERA -->
+    <section id="screen-camera" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">PC camera</h1>
+
+      <div class="camera-box">
+        <img id="camera-stream-img" class="hidden" alt="PC Camera">
+        <div id="camera-off-state" style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span style="font-size: 14px;">Camera is off</span>
+        </div>
+      </div>
+
+      <button id="btn-toggle-camera" class="btn-primary" style="margin-top: 14px;">Start camera</button>
+
+      <div class="card" style="padding: 14px 16px; margin-top: 12px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="list-row-title bold">Alert me on movement</div>
+          <div class="list-row-sub">Takes a photo and tells you</div>
+        </div>
+        <label class="ios-switch"><input id="toggle-camera-movement" type="checkbox"><span class="ios-slider"></span></label>
+      </div>
+
+      <p class="section-label">Recent photos</p>
+      <div id="camera-recent-photos" class="recent-photos-row"></div>
+    </section>
+
+    <!-- 12 · FILES -->
+    <section id="screen-files" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Files</h1>
+
+      <div id="files-breadcrumb" class="breadcrumb-bar">PC › Downloads</div>
+      <div id="files-quick-folders" class="quick-folder-strip"></div>
+      <div id="files-list-container" class="list-group"></div>
+
+      <div id="file-transfer-card" class="card progress-card hidden">
+        <div style="display:flex; justify-content:space-between; font-size:14.5px; font-weight:600;">
+          <span id="file-transfer-name">Sending file</span>
+          <span id="file-transfer-pct" style="color:var(--blue);">0%</span>
+        </div>
+        <div class="progress-track"><div id="file-transfer-bar" class="progress-fill" style="width:0%;"></div></div>
+        <div id="file-transfer-meta" class="list-row-sub">Starting...</div>
+      </div>
+
+      <button id="btn-send-from-phone" class="btn-primary" style="margin-top: 14px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        <span>Send from phone</span>
+      </button>
+      <input id="file-upload-input" type="file" class="hidden">
+    </section>
+
+    <!-- 13 · CLIPBOARD -->
+    <section id="screen-clipboard" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Clipboard</h1>
+
+      <p class="section-label" style="margin-top: 4px;">On your PC</p>
+      <div class="card card-pad" id="clip-pc-preview" style="font-size: 14.5px; line-height: 1.45; word-break: break-word;">Nothing copied on PC yet</div>
+      <button id="btn-copy-to-phone" class="btn-secondary" style="margin-top: 10px;">Copy to my phone</button>
+
+      <p class="section-label">Send to your PC</p>
+      <textarea id="clip-phone-input" rows="3" class="text-card" placeholder="Type or paste text here"></textarea>
+      <button id="btn-send-to-pc-clip" class="btn-primary" style="margin-top: 10px;">Send to PC clipboard</button>
+
+      <p class="section-label">Recent</p>
+      <div id="clip-recent-list" class="list-group"></div>
+    </section>
+
+    <!-- 14 · PC HEALTH -->
+    <section id="screen-pc-health" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">PC health</h1>
+
+      <div class="health-grid">
+        <div class="card stat-card">
+          <div class="stat-card-top"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d61f2" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg> Processor</div>
+          <div id="health-cpu-val" class="stat-card-val">--%</div>
+          <div class="progress-track"><div id="health-cpu-bar" class="progress-fill" style="width:0%;"></div></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-card-top"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d61f2" stroke-width="2"><rect x="3" y="7" width="18" height="8" rx="1"/><path d="M7 15v3M11 15v3M15 15v3M19 15v3"/></svg> Memory</div>
+          <div id="health-ram-val" class="stat-card-val">-- GB</div>
+          <div class="progress-track"><div id="health-ram-bar" class="progress-fill" style="width:0%;"></div></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-card-top"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d61f2" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/></svg> Disk C:</div>
+          <div id="health-disk-val" class="stat-card-val">-- GB free</div>
+          <div class="progress-track"><div id="health-disk-bar" class="progress-fill" style="width:0%;"></div></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-card-top"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d61f2" stroke-width="2"><rect x="2" y="7" width="17" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg> Battery</div>
+          <div id="health-bat-val" class="stat-card-val">--%</div>
+          <div class="progress-track"><div id="health-bat-bar" class="progress-fill green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 14px 16px; margin-top: 12px; display:flex; align-items:center; gap:12px;">
+        <span class="icon-circle green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+        <div>
+          <div id="health-charging-title" class="list-row-title bold">Checking power</div>
+          <div id="health-charging-sub" class="list-row-sub">--</div>
+        </div>
+      </div>
+
+      <button id="btn-health-find-pc" class="card" style="padding: 14px 16px; margin-top: 10px; display:flex; align-items:center; gap:12px; width:100%; text-align:left;">
+        <span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+        <span id="health-find-label" class="list-row-title bold">Find my PC (play sound)</span>
+      </button>
+
+      <button id="btn-power-drawer-toggle" class="drawer-toggle-btn">Power options (Sleep / Restart) ▾</button>
+      <div id="power-drawer" class="hidden grid-2" style="margin-top: 6px;">
+        <button class="shortcut-card" data-power-act="sleep">Sleep PC</button>
+        <button class="shortcut-card" data-power-act="restart">Restart PC</button>
+        <button class="shortcut-card" data-power-act="shutdown" style="color: var(--red); grid-column: span 2;">Shutdown PC</button>
+      </div>
+
+      <p class="footnote">Updates every 2 seconds.</p>
+    </section>
+
+    <!-- 15 · GUARD MODE -->
+    <section id="screen-guard" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Guard mode</h1>
+
+      <div class="card hero-card">
+        <span id="guard-hero-icon" class="icon-circle lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        <h3 id="guard-hero-title">Guard is off</h3>
+        <p id="guard-hero-sub">Turn on before you walk away</p>
+      </div>
+
+      <button id="btn-guard-toggle" class="btn-primary" style="margin-top: 12px;">Turn on (10 sec delay)</button>
+
+      <p class="section-label">Alert me if</p>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="list-row-title">Charger is unplugged</span></div>
+          <label class="ios-switch"><input id="guard-opt-charger" type="checkbox" checked><span class="ios-slider"></span></label>
+        </div>
+        <div class="list-row">
+          <div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="3" width="12" height="18" rx="6"/><line x1="12" y1="7" x2="12" y2="11"/></svg></span><span class="list-row-title">Laptop is moved</span></div>
+          <label class="ios-switch"><input id="guard-opt-motion" type="checkbox" checked><span class="ios-slider"></span></label>
+        </div>
+        <div class="list-row">
+          <div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="list-row-title">Play loud alarm</span></div>
+          <label class="ios-switch"><input id="guard-opt-alarm" type="checkbox" checked><span class="ios-slider"></span></label>
+        </div>
+        <div class="list-row">
+          <div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="list-row-title">Take a photo</span></div>
+          <label class="ios-switch"><input id="guard-opt-photo" type="checkbox"><span class="ios-slider"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 · PC SOUND -->
+    <section id="screen-pc-sound" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">PC sound</h1>
+
+      <div class="card hero-card">
+        <span id="sound-hero-icon" class="icon-circle lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+        <h3 id="sound-hero-title">Not listening</h3>
+        <p id="sound-hero-sub">Hear your PC on your earphones</p>
+      </div>
+
+      <button id="btn-sound-toggle" class="btn-primary" style="margin-top: 12px;">Start listening</button>
+
+      <div class="card slider-card" style="margin-top: 12px;">
+        <div class="slider-head">
+          <span class="slider-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Earphone volume</span>
+          <span id="earphone-vol-val" class="slider-val">70%</span>
+        </div>
+        <input id="earphone-vol-slider" type="range" min="0" max="100" value="70" class="range-input" aria-label="Earphone volume">
+      </div>
+
+      <div class="card" style="padding: 14px 16px; margin-top: 12px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="list-row-title bold">Mute PC speakers</div>
+          <div class="list-row-sub">Good for quiet rooms</div>
+        </div>
+        <label class="ios-switch"><input id="toggle-mute-pc-speakers" type="checkbox"><span class="ios-slider"></span></label>
+      </div>
+      <p id="sound-mute-note" class="footnote hidden"></p>
+    </section>
+
+    <!-- 17 · ROUTINES -->
+    <section id="screen-routines" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Routines</h1>
+      <p class="page-subtitle">One tap runs several steps</p>
+
+      <div id="routines-list" class="stack-10"></div>
+
+      <button id="btn-open-add-routine" class="btn-secondary" style="margin-top: 14px;">+ Make my own routine</button>
+    </section>
+
+    <!-- 18 · PRIVATE SCREEN -->
+    <section id="screen-private-screen" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Private screen</h1>
+
+      <div class="card hero-card">
+        <span class="icon-circle lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>
+        <h3>Keep your PC screen black</h3>
+        <p>You still see and control it here</p>
+      </div>
+
+      <div class="card" style="padding: 14px 16px; margin-top: 12px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="list-row-title bold">Private screen</div>
+          <div id="private-toggle-sub" class="list-row-sub">PC screen is visible</div>
+        </div>
+        <label class="ios-switch"><input id="toggle-private-screen" type="checkbox"><span class="ios-slider"></span></label>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <div class="kv-row"><span class="kv-label">Your phone</span><span class="kv-val green">Can see PC</span></div>
+        <div class="kv-row"><span class="kv-label">PC screen</span><span id="private-pc-state" class="kv-val">Visible</span></div>
+      </div>
+
+      <button id="btn-private-alt" class="btn-secondary" style="margin-top: 12px;">Turn on private screen</button>
+      <p class="footnote">Anyone near your PC cannot see what you are doing.</p>
+    </section>
+
+    <!-- 19 · ALERTS -->
+    <section id="screen-alerts" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Alerts</h1>
+
+      <div class="card" style="padding: 14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="list-row-title bold">Alerts on this phone</div>
+          <div class="list-row-sub">Get a buzz from your PC</div>
+        </div>
+        <label class="ios-switch"><input id="toggle-alerts-phone" type="checkbox" checked><span class="ios-slider"></span></label>
+      </div>
+
+      <p class="section-label">Today</p>
+      <div id="alerts-feed-list" class="list-group"></div>
+
+      <p class="footnote">Tap an alert to open it.</p>
+      <div style="display:flex; justify-content:space-between; margin-top: 10px;">
+        <button id="btn-open-audit-logs" class="drawer-toggle-btn" style="width:auto; padding:6px 0;">Security audit log</button>
+        <button id="btn-clear-alerts" class="drawer-toggle-btn" style="width:auto; padding:6px 0; color:var(--text-secondary);">Clear all</button>
+      </div>
+    </section>
+
+    <!-- 20 · MORE -->
+    <section id="screen-more" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">More</h1>
+
+      <p class="section-label" style="margin-top: 4px;">Tools</p>
+      <div class="list-group">
+        <button class="list-row" data-nav="app-remotes"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg></span><span class="list-row-title">App remotes</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="pc-sound"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span><span class="list-row-title">PC sound</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="camera"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><span class="list-row-title">PC camera</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="guard"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="list-row-title">Guard mode</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="routines"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span><span class="list-row-title">Routines</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="private-screen"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span><span class="list-row-title">Private screen</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="gamepad"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span><span class="list-row-title">Gamepad</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="clipboard"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span><span class="list-row-title">Clipboard</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="pc-health"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="list-row-title">PC health</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button id="btn-open-quick-apps" class="list-row"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="list-row-title">Quick apps</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="media-server"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg></span><span class="list-row-title">PC Media Server</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button id="btn-open-voice" class="list-row"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span class="list-row-title">Voice commands</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+      </div>
+
+      <p class="section-label">Settings</p>
+      <div class="list-group">
+        <button class="list-row" data-nav="alerts"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="list-row-title">Alerts</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <div class="list-row">
+          <div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="list-row-title">Secure connection</span></div>
+          <label class="ios-switch"><input id="toggle-secure-connection" type="checkbox"><span class="ios-slider"></span></label>
+        </div>
+        <button class="list-row" data-nav="my-pcs"><div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span><span class="list-row-title">My PCs</span></div><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+        <button class="list-row" data-nav="software-update">
+          <div class="list-row-left"><span class="icon-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span><span class="list-row-title">Software update</span></div>
+          <div style="display:flex; align-items:center; gap:6px;"><span id="more-update-badge" style="font-size:13px; font-weight:600; color:var(--text-secondary);">v3.0.0</span><span class="list-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 21 · SOFTWARE UPDATE -->
+    <section id="screen-software-update" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">Software update</h1>
+
+      <div class="card hero-card">
+        <span class="icon-circle lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span>
+        <h3 id="update-hero-title">EasyConnect v3.0.0</h3>
+        <p id="update-hero-sub">Your PC agent is up to date</p>
+      </div>
+
+      <div id="update-progress-card" class="card progress-card hidden">
+        <div style="display:flex; justify-content:space-between; font-size:14.5px; font-weight:600;">
+          <span id="update-progress-title">Downloading update</span>
+          <span id="update-progress-pct" style="color:var(--blue);">0%</span>
+        </div>
+        <div class="progress-track"><div id="update-progress-bar" class="progress-fill" style="width:0%;"></div></div>
+        <div id="update-progress-msg" class="list-row-sub"></div>
+      </div>
+
+      <div id="update-notes-card" class="card card-pad hidden" style="margin-top: 12px;">
+        <div class="list-row-title bold" style="margin-bottom: 6px;">Release notes</div>
+        <p id="update-notes-body" class="list-row-sub" style="white-space: pre-wrap;"></p>
+      </div>
+
+      <div class="stack-10" style="margin-top: 14px;">
+        <button id="btn-update-apply" class="btn-primary hidden">Install update &amp; restart</button>
+        <button id="btn-update-check" class="btn-secondary">Check for updates</button>
+        <a id="update-release-link" href="https://github.com/khushal-jangid/EasyConnect-/releases" target="_blank" class="btn-secondary hidden" style="text-decoration:none;">Open GitHub Releases</a>
+      </div>
+    </section>
+
+    <!-- MY PCs & PAIRED DEVICES -->
+    <section id="screen-my-pcs" class="screen">
+      <div class="top-back-row"><button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button></div>
+      <h1 class="page-title">My PCs</h1>
+
+      <p class="section-label" style="margin-top: 4px;">Current PC</p>
+      <div class="card card-pad">
+        <div class="list-row-left">
+          <span class="icon-circle green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></span>
+          <div>
+            <div id="mypcs-current-name" class="list-row-title bold">Windows PC</div>
+            <div id="mypcs-current-sub" class="list-row-sub">Connected on local Wi-Fi</div>
+          </div>
+        </div>
+        <button id="btn-switch-pc" class="btn-secondary" style="margin-top: 14px;">Switch / Disconnect PC</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 18px; margin-bottom: 10px;">
+        <span class="section-label" style="margin:0;">Paired devices on this PC</span>
+        <button id="btn-disconnect-all-devices" style="font-size:13px; font-weight:600; color:var(--red);">Disconnect all</button>
+      </div>
+      <div id="paired-devices-list" class="list-group"></div>
+    </section>
+
+    <!-- PC MEDIA SERVER (PRESERVED v2.2 FEATURE) -->
+    <section id="screen-media-server" class="screen">
+      <div class="top-back-row">
+        <button class="btn-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+        <button id="btn-ms-refresh" class="btn-sm" style="background:var(--blue-soft); color:var(--blue);">Rescan</button>
+      </div>
+      <h1 class="page-title">Media server</h1>
+
+      <div class="segmented" style="margin-bottom: 12px;">
+        <button class="seg-btn active" data-media-cat="all">All</button>
+        <button class="seg-btn" data-media-cat="video">Videos</button>
+        <button class="seg-btn" data-media-cat="audio">Music</button>
+        <button class="seg-btn" data-media-cat="image">Photos</button>
+      </div>
+      <input id="media-server-search" type="search" class="field-input" placeholder="Search PC media..." style="margin-bottom: 8px;">
+      <p id="media-server-counts" class="list-row-sub" style="margin-bottom: 12px;">Scanning...</p>
+      <div id="media-server-grid" class="media-grid"></div>
+    </section>
+
+    <!-- MODALS -->
+    <div id="modal-add-routine" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header"><h3>New routine</h3><button id="btn-cancel-routine" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <div class="stack-10">
+          <input id="routine-name-input" class="field-input" placeholder="Routine name (e.g. Coding)">
+          <input id="routine-sub-input" class="field-input" placeholder="Short subtitle">
+          <select id="routine-step-type" class="field-input">
+            <option value="launch_app">Launch PC app (vscode, chrome, explorer)</option>
+            <option value="shortcut">Shortcut (play_pause, win+d, alt+tab)</option>
+            <option value="brightness">Set brightness (0-100)</option>
+            <option value="volume">Set volume (0-100)</option>
+            <option value="power_action">Power action (lock, sleep)</option>
+          </select>
+          <input id="routine-step-target" class="field-input" placeholder="Target (e.g. vscode or 40)">
+          <button id="btn-save-routine" class="btn-primary" style="margin-top: 6px;">Save routine</button>
         </div>
       </div>
     </div>
 
-    <!-- Intruder & Sentry Alert Modal Overlay -->
-    <div id="modal-intruder-alert" class="modal-overlay hidden modal-alert-red">
-      <div class="modal-card modal-intruder-card">
-        <div class="intruder-header">
-          <span class="pulse-alarm-dot"></span>
-          <h3 id="intruder-modal-title" style="color: #f43f5e;">🚨 SENTRY THEFT TRIGGERED!</h3>
-        </div>
-        <p id="intruder-modal-sub" class="intruder-subtitle">Tripwire was breached! Siren is ringing at 100% on PC!</p>
-        <div class="intruder-photo-wrap">
-          <img id="intruder-modal-img" src="" alt="Intruder Photo">
-        </div>
-        <div class="intruder-meta">
-          <span id="intruder-time-text">Time: Just now</span>
-        </div>
-        <div class="flex gap-2" style="margin-top: 14px;">
-          <button id="btn-modal-disarm-sentry" class="btn btn-primary" style="flex: 1.5; font-weight: 800; background: linear-gradient(135deg, #10b981, #059669); border-color: rgba(16,185,129,0.5);">🟢 DISARM SIREN</button>
-          <button id="btn-intruder-lock" class="btn btn-danger" style="flex: 1;">🔒 Lock PC</button>
-          <button id="btn-intruder-dismiss" class="btn btn-tool" style="flex: 0.8;">Dismiss</button>
+    <div id="modal-quick-apps" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header"><h3>Quick apps</h3><button id="btn-close-quick-apps" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <div id="quick-apps-grid" class="grid-2"></div>
+      </div>
+    </div>
+
+    <div id="modal-audit-logs" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header"><h3>Security audit log</h3><button id="btn-close-audit-logs" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <div id="audit-logs-body"></div>
+      </div>
+    </div>
+
+    <div id="modal-photo-preview" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header"><h3>Captured photo</h3><button id="btn-close-photo-modal" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <img id="modal-photo-img" style="width:100%; border-radius:14px;" alt="Captured photo">
+        <p id="modal-photo-caption" class="list-row-sub" style="margin-top:10px;"></p>
+      </div>
+    </div>
+
+    <div id="modal-media-player" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header"><h3 id="ms-player-title" style="font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Media</h3><button id="btn-ms-close" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <video id="ms-video" class="hidden" controls playsinline style="width:100%; border-radius:12px; max-height:260px; background:#000;"></video>
+        <audio id="ms-audio" class="hidden" controls style="width:100%; margin:12px 0;"></audio>
+        <img id="ms-img" class="hidden" alt="" style="width:100%; border-radius:12px; max-height:300px; object-fit:contain;">
+        <div class="grid-2" style="margin-top:14px;">
+          <button id="btn-ms-play-pc" class="btn-primary" style="height:44px; font-size:14px;">Play on PC</button>
+          <a id="ms-download-link" href="#" download class="btn-secondary" style="height:44px; font-size:14px; text-decoration:none;">Download</a>
         </div>
       </div>
     </div>
 
-    <!-- Media Stream Player Modal (Video / Audio Fullscreen Player) -->
-    <div id="modal-media-player" class="modal-overlay hidden">
-      <div class="modal-card modal-media-card">
-        <div class="card-header" style="margin-bottom: 10px;">
-          <div class="flex gap-2" style="align-items: center; min-width: 0;">
-            <span id="player-media-icon" style="font-size: 18px;">🎬</span>
-            <div style="min-width: 0;">
-              <h4 id="player-media-title" style="font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Playing Video</h4>
-              <span id="player-media-sub" style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">0 MB • MP4</span>
-            </div>
-          </div>
-          <button id="btn-close-media-player" class="btn btn-sm btn-tool" style="padding: 4px 8px; border-radius: 50%;">✕</button>
-        </div>
-
-        <!-- Video Viewport -->
-        <div class="player-viewport-wrap" id="player-video-viewport">
-          <video id="media-html5-video" class="player-video-element" controls playsinline preload="metadata"></video>
-        </div>
-
-        <!-- Audio Viewport (Music playback with animated vinyl disk) -->
-        <div class="player-audio-wrap hidden" id="player-audio-viewport">
-          <div class="audio-disc-visual">
-            <span class="audio-disc-icon">🎵</span>
-          </div>
-          <audio id="media-html5-audio" controls class="player-audio-element" style="width: 100%; margin-top: 14px;"></audio>
-        </div>
-
-        <!-- Image Lightbox Viewport -->
-        <div class="player-image-wrap hidden" id="player-image-viewport">
-          <img id="media-lightbox-img" src="" alt="Photo Preview" class="lightbox-img">
-        </div>
-
-        <!-- Dual Playback Action Bar: Phone Stream vs PC Screen Launch -->
-        <div class="flex gap-2" style="margin-top: 14px;">
-          <button id="btn-play-on-pc" class="btn btn-primary" style="flex: 1.4; font-size: 11.5px; font-weight: 800; background: linear-gradient(135deg, #0ea5e9, #0284c7); border-color: rgba(14, 165, 233, 0.4);">
-            <span>🖥️ Play on PC Screen</span>
-          </button>
-          <a id="btn-download-media-direct" href="#" download class="btn btn-tool" style="flex: 1; font-size: 11.5px; font-weight: 700; text-decoration: none;">
-            <span>⬇ Download</span>
-          </a>
-        </div>
+    <div id="modal-voice" class="modal-backdrop hidden">
+      <div class="modal-sheet" style="text-align:center;">
+        <div class="modal-header"><h3>Voice commands</h3><button id="btn-close-voice" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <p id="voice-status" style="font-weight:600; margin-bottom:10px;">Tap below to speak</p>
+        <p id="voice-transcript" class="card card-pad" style="font-size:14px; color:var(--text-secondary); margin-bottom:14px;">"Lock PC", "Mute", or speak text to type.</p>
+        <button id="btn-voice-listen" class="btn-primary">Start listening</button>
       </div>
     </div>
 
-    <!-- Modal: Voice Commands & Speech-to-PC Assistant -->
-    <div id="modal-voice-assistant" class="screen-overlay hidden" style="backdrop-filter: blur(20px); background: rgba(5, 7, 15, 0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
-      <div class="voice-assistant-card" style="max-width: 360px; width: 100%; text-align: center; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(14, 165, 233, 0.35); border-radius: 24px; padding: 26px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-          <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--cyan); text-transform: uppercase;">🎙️ Speech-to-PC</span>
-          <button id="btn-close-voice-modal" style="background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px;">✕</button>
-        </div>
-
-        <div class="voice-mic-halo-wrap" id="voice-halo" style="margin: 18px auto; width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.25)); display: flex; align-items: center; justify-content: center; position: relative;">
-          <div id="voice-mic-wave" class="voice-mic-wave" style="position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--cyan); opacity: 0; pointer-events: none; transition: all 0.3s;"></div>
-          <button id="btn-toggle-voice-recording" style="width: 66px; height: 66px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #38bdf8); border: none; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(14, 165, 233, 0.4); transition: all 0.2s;">
-            🎙️
-          </button>
-        </div>
-
-        <div id="voice-status-label" style="font-size: 13.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">Tap Mic to Speak</div>
-        <div id="voice-transcript-box" style="min-height: 52px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 12px 14px; font-size: 12.5px; color: var(--text-muted); font-style: italic; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; word-break: break-word;">
-          "Open Chrome", "Mute", or speak any sentence to type into PC...
-        </div>
-
-        <div style="font-size: 10.5px; color: var(--text-dim); line-height: 1.4;">
-          ⚡ Speaks commands in English or Hindi • Dictation auto-types into active PC window
-        </div>
+    <div id="modal-qr-scanner" class="modal-backdrop hidden">
+      <div class="modal-sheet" style="text-align:center;">
+        <div class="modal-header"><h3>Scan PC QR code</h3><button id="btn-close-qr-modal" style="font-size:18px; color:var(--text-secondary);">✕</button></div>
+        <video id="qr-video" style="width:100%; border-radius:14px; background:#000;" autoplay playsinline muted></video>
       </div>
     </div>
 
   </div>
 
-  <script src="/static/app.js?v=5.2"></script>
+  <script defer src="/static/js/state.js?v=3.0"></script>
+  <script defer src="/static/js/screens-core.js?v=3.0"></script>
+  <script defer src="/static/js/screens-live.js?v=3.0"></script>
+  <script defer src="/static/js/screens-tools.js?v=3.0"></script>
 </body>
 </html>

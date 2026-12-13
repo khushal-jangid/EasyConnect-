@@ -15,6 +15,8 @@ else:
 DEVICE_ID_FILE = BASE_DIR / ".device_id"
 PAIRED_DEVICES_FILE = BASE_DIR / ".paired_devices.json"
 CUSTOM_REMOTES_FILE = BASE_DIR / ".custom_remotes.json"
+ROUTINES_FILE = BASE_DIR / ".routines.json"
+ALERTS_FILE = BASE_DIR / ".alerts.json"
 
 def get_or_create_device_id() -> str:
     """Retrieve existing unique device ID or generate and persist a new one."""
@@ -36,8 +38,8 @@ def get_or_create_device_id() -> str:
 # Server Settings
 HOST = "0.0.0.0"
 PORT = 8000
-SERVER_NAME = "EasyConnect Agent v2.1"
-APP_VERSION = "2.2.0"
+SERVER_NAME = "EasyConnect Agent v3.0"
+APP_VERSION = "3.0.0"
 GITHUB_REPO = "khushal-jangid/EasyConnect-"
 
 # Device Information

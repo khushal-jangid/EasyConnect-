@@ -17,6 +17,9 @@ dist/
 .device_id
 .paired_devices.json
 .custom_remotes.json
+.routines.json
+.alerts.json
 .media_thumbs/
 .media_folders.json
+.pytest_cache/
 test_*.ico
